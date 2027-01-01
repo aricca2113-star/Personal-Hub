@@ -5,7 +5,10 @@ import { useAlamat } from './kait'
 import Beranda from './halaman/Beranda'
 import Lainnya from './halaman/Lainnya'
 import Pengaturan from './halaman/Pengaturan'
-import { Jurnal, Keuangan, Olahraga, Perpustakaan, TargetKebiasaan, WeeklyReview } from './halaman/Segera'
+import Keuangan from './halaman/Keuangan'
+import Catat from './halaman/Catat'
+import Unggah from './halaman/Unggah'
+import { Jurnal, Olahraga, Perpustakaan, TargetKebiasaan, WeeklyReview } from './halaman/Segera'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
@@ -18,6 +21,8 @@ const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
 const HALAMAN: Record<string, { judul: string; Isi: ComponentType; induk?: string }> = {
   '': { judul: 'Beranda', Isi: Beranda },
   keuangan: { judul: 'Keuangan', Isi: Keuangan },
+  catat: { judul: 'Catat pengeluaran', Isi: Catat, induk: 'keuangan' },
+  unggah: { judul: 'Upload mutasi', Isi: Unggah, induk: 'keuangan' },
   olahraga: { judul: 'Olahraga', Isi: Olahraga },
   target: { judul: 'Target dan kebiasaan', Isi: TargetKebiasaan },
   lainnya: { judul: 'Lainnya', Isi: Lainnya },
@@ -28,7 +33,7 @@ const HALAMAN: Record<string, { judul: string; Isi: ComponentType; induk?: strin
 }
 
 export default function App() {
-  const diminta = useAlamat()
+  const diminta = useAlamat().split('/')[0]
   const alamat = Object.hasOwn(HALAMAN, diminta) ? diminta : ''
   const { judul, Isi, induk } = HALAMAN[alamat]
 
@@ -54,7 +59,7 @@ export default function App() {
         {alamat !== '' && (
           <header className="kepala">
             {induk && (
-              <a className="tombol-ikon" href={`#/${induk}`} aria-label="Kembali ke Lainnya">
+              <a className="tombol-ikon" href={`#/${induk}`} aria-label={`Kembali ke ${HALAMAN[induk].judul}`}>
                 <ArrowLeft size={22} aria-hidden />
               </a>
             )}

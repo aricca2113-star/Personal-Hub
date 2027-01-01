@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+
+# Data pribadi tidak boleh masuk repository (repository ini publik)
+personal-hub-backup-*.json
+mutasi*
+*.pdf
+*.csv

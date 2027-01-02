@@ -1,5 +1,5 @@
 import { useEffect, type ComponentType } from 'react'
-import { ArrowLeft, Dumbbell, Ellipsis, House, Target, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Dumbbell, Ellipsis, House, Target as IkonTarget, Wallet, type LucideIcon } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useAlamat } from './kait'
 import Beranda from './halaman/Beranda'
@@ -8,34 +8,66 @@ import Pengaturan from './halaman/Pengaturan'
 import Keuangan from './halaman/Keuangan'
 import Catat from './halaman/Catat'
 import Unggah from './halaman/Unggah'
-import { Jurnal, Olahraga, Perpustakaan, TargetKebiasaan, WeeklyReview } from './halaman/Segera'
+import Target from './halaman/Target'
+import { KebiasaanBaru, TargetBaru, UbahKebiasaan, UbahTarget } from './halaman/FormTarget'
+import Jurnal, { TulisJurnal } from './halaman/Jurnal'
+import { Olahraga, Perpustakaan, WeeklyReview } from './halaman/Segera'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
   { alamat: 'keuangan', nama: 'Keuangan', Ikon: Wallet },
   { alamat: 'olahraga', nama: 'Olahraga', Ikon: Dumbbell },
-  { alamat: 'target', nama: 'Target', Ikon: Target },
+  { alamat: 'target', nama: 'Target', Ikon: IkonTarget },
   { alamat: 'lainnya', nama: 'Lainnya', Ikon: Ellipsis },
 ]
 
-const HALAMAN: Record<string, { judul: string; Isi: ComponentType; induk?: string }> = {
+interface Halaman {
+  judul: string
+  Isi: ComponentType
+  induk?: string
+  /** Tujuan panah kembali, kalau bukan halaman awal `induk`. `rinci` = bagian kedua alamat. */
+  kembali?: (rinci: string) => string
+}
+
+const HALAMAN: Record<string, Halaman> = {
   '': { judul: 'Beranda', Isi: Beranda },
   keuangan: { judul: 'Keuangan', Isi: Keuangan },
   catat: { judul: 'Catat pengeluaran', Isi: Catat, induk: 'keuangan' },
   unggah: { judul: 'Upload mutasi', Isi: Unggah, induk: 'keuangan' },
   olahraga: { judul: 'Olahraga', Isi: Olahraga },
-  target: { judul: 'Target dan kebiasaan', Isi: TargetKebiasaan },
+  target: { judul: 'Target dan kebiasaan', Isi: Target },
+  'target-baru': { judul: 'Tambah target', Isi: TargetBaru, induk: 'target' },
+  'ubah-target': { judul: 'Ubah target', Isi: UbahTarget, induk: 'target' },
+  'kebiasaan-baru': {
+    judul: 'Tambah kebiasaan',
+    Isi: KebiasaanBaru,
+    induk: 'target',
+    kembali: () => 'target/kebiasaan',
+  },
+  'ubah-kebiasaan': {
+    judul: 'Ubah kebiasaan',
+    Isi: UbahKebiasaan,
+    induk: 'target',
+    kembali: () => 'target/kebiasaan',
+  },
   lainnya: { judul: 'Lainnya', Isi: Lainnya },
   jurnal: { judul: 'Jurnal', Isi: Jurnal, induk: 'lainnya' },
+  tulis: {
+    judul: 'Catatan harian',
+    Isi: TulisJurnal,
+    induk: 'jurnal',
+    kembali: (tanggal) => `jurnal/${tanggal.slice(0, 7)}`,
+  },
   perpustakaan: { judul: 'Perpustakaan', Isi: Perpustakaan, induk: 'lainnya' },
   review: { judul: 'Weekly review', Isi: WeeklyReview, induk: 'lainnya' },
   pengaturan: { judul: 'Pengaturan', Isi: Pengaturan, induk: 'lainnya' },
 }
 
 export default function App() {
-  const diminta = useAlamat().split('/')[0]
+  const [diminta, rinci = ''] = useAlamat().split('/')
   const alamat = Object.hasOwn(HALAMAN, diminta) ? diminta : ''
-  const { judul, Isi, induk } = HALAMAN[alamat]
+  const { judul, Isi, induk, kembali } = HALAMAN[alamat]
+  const menuAktif = (induk && HALAMAN[induk].induk) ?? induk ?? alamat
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -47,7 +79,7 @@ export default function App() {
       <nav className="menu" aria-label="Menu utama">
         <p className="merek">Personal Hub</p>
         {MENU.map(({ alamat: a, nama, Ikon }) => (
-          <a key={a} href={`#/${a}`} aria-current={a === (induk ?? alamat) ? 'page' : undefined}>
+          <a key={a} href={`#/${a}`} aria-current={a === menuAktif ? 'page' : undefined}>
             <span className="ikon-menu">
               <Ikon size={22} aria-hidden />
             </span>
@@ -59,7 +91,7 @@ export default function App() {
         {alamat !== '' && (
           <header className="kepala">
             {induk && (
-              <a className="tombol-ikon" href={`#/${induk}`} aria-label={`Kembali ke ${HALAMAN[induk].judul}`}>
+              <a className="tombol-ikon" href={`#/${kembali?.(rinci) ?? induk}`} aria-label={`Kembali ke ${HALAMAN[induk].judul}`}>
                 <ArrowLeft size={22} aria-hidden />
               </a>
             )}

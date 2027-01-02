@@ -5,6 +5,8 @@ const bulanTahun = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'nume
 const bulanPendek = new Intl.DateTimeFormat('id-ID', { month: 'short' })
 const hariPendek = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
 const tanggal = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const tanggalPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+const hariMinggu = new Intl.DateTimeFormat('id-ID', { weekday: 'short' })
 const waktu = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short' })
 
 export const formatAngka = (n: number) => angka.format(n)
@@ -20,6 +22,12 @@ export function isoTanggal(d: Date) {
   const dua = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`
 }
+/** Tengah malam menurut jam perangkat. */
+export const dariIso = (tanggal: string) => new Date(`${tanggal}T00:00`)
+export const geserHari = (tanggal: string, n: number) => {
+  const [t, b, h] = tanggal.split('-').map(Number)
+  return isoTanggal(new Date(t, b - 1, h + n))
+}
 export const isoBulan = (d: Date) => isoTanggal(d).slice(0, 7)
 export const geserBulan = (bulan: string, n: number) => {
   const [t, b] = bulan.split('-').map(Number)
@@ -28,3 +36,6 @@ export const geserBulan = (bulan: string, n: number) => {
 export const formatBulan = (bulan: string) => bulanTahun.format(new Date(`${bulan}-01T00:00`))
 export const formatBulanPendek = (bulan: string) => bulanPendek.format(new Date(`${bulan}-01T00:00`))
 export const formatHari = (tanggal: string) => hariPendek.format(new Date(`${tanggal}T00:00`))
+export const formatTanggalPendek = (tanggal: string) => tanggalPendek.format(dariIso(tanggal))
+/** Sen, Sel, Rab, dan seterusnya. */
+export const formatHariMinggu = (d: Date) => hariMinggu.format(d)

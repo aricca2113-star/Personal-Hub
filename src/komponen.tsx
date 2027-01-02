@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import type { Kategori, Transaksi } from './data/db'
 import { LAINNYA } from './data/kategori'
@@ -100,18 +100,20 @@ export function Dialog({ judul, tutup, children }: { judul: string; tutup: () =>
   )
 }
 
-/** Isian rupiah dengan titik ribuan yang muncul sambil mengetik. `nilai` 0 = kosong. */
-export function IsianRupiah(p: {
+interface PropIsianBilangan {
   id: string
   nilai: number
   ubah: (n: number) => void
   placeholder?: string
   besar?: boolean
   fokus?: boolean
-}) {
+}
+
+/** Isian bilangan bulat dengan titik ribuan yang muncul sambil mengetik. `nilai` 0 = kosong. */
+export function IsianBilangan(p: PropIsianBilangan & { awalan?: string }) {
   return (
     <div className={`kotak ${p.besar ? 'besar' : ''}`}>
-      <span className="redup">Rp</span>
+      {p.awalan && <span className="redup">{p.awalan}</span>}
       <input
         id={p.id}
         inputMode="numeric"
@@ -122,5 +124,27 @@ export function IsianRupiah(p: {
         onChange={(e) => p.ubah(Number(e.target.value.replace(/\D/g, '').slice(0, 12)))}
       />
     </div>
+  )
+}
+
+export const IsianRupiah = (p: PropIsianBilangan) => <IsianBilangan {...p} awalan="Rp" />
+
+export const GAGAL_SIMPAN: Kabar = {
+  jenis: 'gagal',
+  teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.',
+}
+
+export const GagalBaca = () => <p role="alert">Data tidak bisa dibaca. Tutup aplikasi, lalu buka lagi.</p>
+
+/** Perlu dua kali ketuk supaya tidak terhapus tanpa sengaja. */
+export function TombolHapus({ teks, akibat, hapus }: { teks: string; akibat: string; hapus: () => void }) {
+  const [yakin, setYakin] = useState(false)
+  return (
+    <>
+      <button type="button" className={`tombol ${yakin ? 'bahaya' : 'kedua'}`} onClick={() => (yakin ? hapus() : setYakin(true))}>
+        {yakin ? 'Ketuk lagi untuk menghapus' : teks}
+      </button>
+      {yakin && <p className="redup">{akibat}</p>}
+    </>
   )
 }

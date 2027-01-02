@@ -33,7 +33,7 @@ Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: semua 8 bu
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 dan 2 tetap bisa dipulihkan.
 
 ### Tahap 4: Olahraga (2 Januari 2027)
-Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 3. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: semua 8 butir daftar cek lolos.
 
 Perbaikan Tahap 3:
 - Kebiasaan bisa dicentang susulan atau dibatalkan dengan mengetuk hari di ringkasan 7 hari. Hitungan beruntun ikut berubah.
@@ -45,6 +45,16 @@ Olahraga:
 - Kemajuan: grafik beban per latihan, sesi per minggu, dan rata-rata protein 7 hari terakhir.
 - Beranda: jenis latihan dan protein hari ini.
 - Backup dan restore mencakup semuanya, termasuk draf jurnal. Backup dari Tahap 1, 2, dan 3 tetap bisa dipulihkan dan mendapat contoh program dan makanan.
+
+### Tahap 5: Perpustakaan riset (2 Januari 2027)
+Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 4. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+
+- Bahan: enam jenis, penulis lebih dari satu, link sumber dan link file, label topik, poin penting, ringkasan, dan status baca. Tanggal ditambahkan dan tanggal selesai dibaca tersimpan untuk weekly review.
+- Tambah cepat cukup dengan judul dan link. Isian lengkap yang belum disimpan aman sebagai draf.
+- Pencarian, saring per label dan status baca, ganti nama dan hapus label.
+- Salin sitasi APA edisi 7 untuk daftar pustaka dan dalam teks, dengan pemberitahuan data yang belum diisi.
+- Di laptop, daftar dan rincian berdampingan.
+- Backup dan restore mencakup semuanya. Backup dari Tahap 1 sampai 4 tetap bisa dipulihkan.
 
 ## Keputusan
 - Restore mengganti semua data, tidak menggabungkan.
@@ -70,14 +80,22 @@ Olahraga:
 - Mengubah protein makanan hanya berlaku untuk catatan berikutnya. Tanda "perkiraan" hilang setelah angka atau satuannya diubah.
 - Salin dari kemarin hanya mengisi waktu makan yang masih kosong. Makan hari-hari sebelumnya bisa dicatat susulan.
 - Rata-rata protein hanya menghitung hari yang ada catatannya, termasuk hari ini.
+- Keputusan pemilik: beban dan repetisi tetap dicatat per latihan, dan isian awal tetap dari sesi terakhir.
+- Keputusan pemilik: file PDF tidak disimpan di aplikasi, hanya data sumber, link, dan catatan.
+- Keputusan pemilik: format sitasi APA edisi 7. Istilahnya memakai bentuk baku bahasa Inggris (`&`, `et al.`, `n.d.`).
+- Kata terakhir nama penulis dianggap nama belakang, kecuali ditulis "Belakang, Depan" atau ditandai sebagai lembaga.
+- Judul di sitasi disalin persis seperti diketik. Halaman buku dan laporan disimpan tetapi tidak masuk sitasi, sesuai APA.
+- Label ada selama dipakai: label yang tidak dipakai bahan mana pun hilang sendiri.
+- Tanggal selesai dibaca terhapus kalau status diubah dari Selesai, dan bisa diubah di formulir.
+- Tambah cepat menebak jenis dari link: DOI jadi jurnal, link penyimpanan file jadi lainnya, sisanya situs web.
 
 ## Masalah terbuka
+- Dua bahan dengan penulis dan tahun yang sama belum diberi tanda 2024a dan 2024b di sitasi.
 - Angka protein bawaan adalah perkiraan umum, belum dicocokkan dengan tabel gizi resmi.
 - Belanja memakai saldo dompet digital atau bank lain tidak terlihat di laporan Jago, kecuali dicatat manual.
 - Pembaca mutasi dibuat dari satu contoh laporan. Kantong bersama dan mata uang asing belum pernah diuji.
 - Laporan berkata sandi baru diuji dengan file tiruan.
-- Tahap 5: backup perlu mendukung file PDF, yang bisa membuat ukurannya besar.
 - `npm audit` mencatat 4 peringatan sedang pada alat perakit (`workbox-build`). Tidak ikut ke aplikasi; perbarui saat versi baru tersedia.
 
 ## Berikutnya
-Tahap 5: Perpustakaan riset. Perlu dari pemilik: format sitasi yang dipakai (misalnya APA) dan perkiraan jumlah serta ukuran PDF yang akan disimpan, karena memengaruhi cara backup.
+Tahap 6: Weekly review dan beranda lengkap. Perlu dari pemilik: hari mulai minggu untuk review (Senin atau Minggu).

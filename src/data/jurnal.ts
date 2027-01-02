@@ -26,7 +26,7 @@ export async function buangDraf(tanggal: string) {
   kabariPerubahan()
 }
 
-const kataCari = (cari: string) => cari.toLowerCase().split(/\s+/).filter(Boolean)
+export const kataCari = (cari: string) => cari.toLowerCase().split(/\s+/).filter(Boolean)
 
 /** Semua kata harus ada, urutannya bebas. Hasil urut dari yang terbaru. */
 export function cariJurnal(semua: Jurnal[], cari: string) {

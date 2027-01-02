@@ -59,6 +59,10 @@ export const useMakan = (dari: string, sampai: string) =>
     `${dari}|${sampai}`,
   )
 
+/** Semua bahan perpustakaan, urut dari yang terbaru ditambahkan. */
+export const useBahan = () => useData(async () => (await (await bukaDb()).getAll('bahan')).reverse(), '')
+export const useDrafBahan = () => useData(async () => (await bukaDb()).getAll('drafBahan'), '')
+
 /** Ikut berganti saat lewat tengah malam atau saat aplikasi dibuka lagi. */
 export function useHariIni() {
   const [hari, setHari] = useState(() => new Date())

@@ -12,9 +12,6 @@ function Segera({ tahap, isi }: { tahap: number; isi: string[] }) {
   )
 }
 
-export const Perpustakaan = () => (
-  <Segera tahap={5} isi={['Menyimpan PDF, link, dan catatan', 'Memberi label topik dan mencari', 'Menyalin sitasi']} />
-)
 export const WeeklyReview = () => (
   <Segera tahap={6} isi={['Melihat ringkasan minggu secara otomatis', 'Menulis refleksi mingguan']} />
 )

@@ -1137,6 +1137,143 @@ summary {
   cursor: pointer;
 }
 
+/* Perpustakaan */
+.pustaka,
+.kolom-daftar,
+.kolom-rinci {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+@media (max-width: 899.98px) {
+  .pustaka:not(.rinci) > .kolom-rinci,
+  .pustaka.rinci > .kolom-daftar {
+    display: none;
+  }
+}
+.pustaka,
+.label {
+  overflow-wrap: anywhere;
+}
+.saringan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dua-baris {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.daftar .tautan-label {
+  gap: 6px;
+  margin: -12px -16px;
+  padding: 12px 16px;
+  color: var(--aksen);
+}
+.daftar .baris-bahan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.baris-bahan[aria-current] {
+  background: var(--aksen-muda);
+}
+.label-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.daftar .label-label span {
+  flex: none;
+  max-width: 100%;
+}
+.label-label .label {
+  margin: 0;
+}
+.baris-bahan[aria-current] .label {
+  background: var(--kartu);
+}
+.status-baca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--redup);
+}
+.status-baca.sedang,
+.status-baca.selesai {
+  color: var(--aksen);
+}
+.data-bahan {
+  display: grid;
+  gap: 6px;
+}
+.data-bahan > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 12px;
+}
+.teks-panjang {
+  white-space: pre-wrap;
+}
+.teks-panjang.terpotong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 10;
+  overflow: hidden;
+}
+.sitasi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--latar);
+}
+.sitasi h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--redup);
+}
+.sitasi .tombol {
+  justify-self: start;
+}
+.form-bahan textarea {
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+.isian-rinci {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-width: 440px;
+}
+.ket-penulis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  overflow-wrap: anywhere;
+}
+.ket-penulis label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ket-penulis input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--aksen);
+}
+
 /* Laptop */
 @media (min-width: 900px) {
   .kerangka {
@@ -1185,6 +1322,28 @@ summary {
   }
   .isian {
     max-width: 440px;
+  }
+  .isian.lebar {
+    max-width: none;
+  }
+  /* Daftar dan rincian digulir sendiri-sendiri, jadi letak di daftar tidak hilang saat memilih bahan. */
+  main:has(.pustaka) {
+    max-width: 1200px;
+    padding-bottom: 0;
+  }
+  .pustaka {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 24px;
+    height: max(480px, calc(100dvh - 88px));
+    align-content: stretch;
+  }
+  .pustaka > .kolom-daftar,
+  .pustaka > .kolom-rinci {
+    /* Tanpa ini kartu daftar menyusut dan isinya terpotong. */
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+    padding: 4px 4px 24px;
+    margin: -4px -4px 0;
   }
   .kabar {
     inset: auto 24px 24px auto;

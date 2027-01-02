@@ -164,6 +164,43 @@ export interface Makan {
   porsi: number
 }
 
+export type JenisBahan = 'jurnal' | 'buku' | 'laporan' | 'situs' | 'catatan' | 'lainnya'
+export type StatusBaca = 'belum' | 'sedang' | 'selesai'
+
+export interface Penulis {
+  nama: string
+  /** Nama lembaga ditulis utuh di sitasi, tidak dibalik seperti nama orang. */
+  lembaga: boolean
+}
+
+/** Bahan di perpustakaan riset. Isian yang kosong disimpan sebagai teks kosong. */
+export interface Bahan {
+  /** Diawali waktu, jadi urut dari yang terlama ditambahkan. */
+  id: string
+  jenis: JenisBahan
+  judul: string
+  penulis: Penulis[]
+  tahun: string
+  /** Nama jurnal, penerbit, lembaga, atau nama situs, tergantung jenisnya. */
+  terbitan: string
+  volume: string
+  nomor: string
+  halaman: string
+  /** URL atau DOI. */
+  sumber: string
+  /** Link ke file, misalnya di Google Drive. File-nya sendiri tidak disimpan. */
+  file: string
+  /** Nama label, tanpa tempat penyimpanan sendiri: label ada selama dipakai. */
+  label: string[]
+  poin: string
+  ringkasan: string
+  status: StatusBaca
+  /** Format 2026-12-31. */
+  ditambahkan: string
+  /** Format 2026-12-31; hanya ada kalau statusnya selesai. */
+  selesaiDibaca?: string
+}
+
 interface Skema extends DBSchema {
   pengaturan: { key: string; value: Pengaturan }
   transaksi: { key: string; value: Transaksi; indexes: { tanggal: string } }
@@ -179,13 +216,16 @@ interface Skema extends DBSchema {
   sesi: { key: string; value: Sesi }
   makanan: { key: string; value: Makanan }
   makan: { key: string; value: Makan; indexes: { tanggal: string } }
+  bahan: { key: string; value: Bahan }
+  /** Isian yang belum disimpan; id `baru` untuk bahan yang belum pernah disimpan. */
+  drafBahan: { key: string; value: Bahan }
 }
 
 export const NAMA_DB = 'personal-hub'
 
 // Naikkan angka ini setiap kali menambah tempat penyimpanan baru, lalu tambahkan
 // langkahnya di `upgrade`. Jangan mengubah langkah lama: data pemilik bergantung padanya.
-export const VERSI_DATA = 4
+export const VERSI_DATA = 5
 
 let koneksi: Promise<IDBPDatabase<Skema>> | undefined
 
@@ -213,6 +253,10 @@ export function bukaDb() {
         db.createObjectStore('makanan', { keyPath: 'id' })
         db.createObjectStore('makan', { keyPath: 'id' }).createIndex('tanggal', 'tanggal')
         await isiAwalOlahraga((n) => tx.objectStore(n))
+      }
+      if (versiLama < 5) {
+        db.createObjectStore('bahan', { keyPath: 'id' })
+        db.createObjectStore('drafBahan', { keyPath: 'id' })
       }
     },
     // Tab lain memakai versi lebih baru: lepaskan koneksi supaya pembaruan data tidak macet.

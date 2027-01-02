@@ -32,6 +32,14 @@ const OLAHRAGA_AWAL = {
   sesi: [],
   makan: [],
 }
+const PUSTAKA_KOSONG = { bahan: [], drafBahan: [] }
+const TAHAP_4 = {
+  ...TAHAP_3,
+  ...OLAHRAGA_AWAL,
+  makan: [
+    { id: 'm', tanggal: '2027-01-01', waktu: 'siang', makanan: 'x', nama: 'Uji', satuan: 'porsi', protein: 9, porsi: 1 },
+  ],
+}
 const berkas = (versiData: number, data: object) =>
   JSON.stringify({ aplikasi: 'personal-hub', format: 1, versiData, dibuat: '2027-01-01T00:00:00.000Z', data })
 
@@ -46,19 +54,24 @@ test('data Tahap 2 di perangkat tetap utuh setelah aplikasi diperbarui', async (
   })
   for (const [n, isi] of Object.entries(TAHAP_2)) for (const baris of isi) await lama.put(n, baris)
   lama.close()
-  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL })
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL, ...PUSTAKA_KOSONG })
 })
 
 test('backup Tahap 2 tetap bisa dipulihkan', async () => {
   await (await bukaDb()).clear('transaksi')
   await pulihkanBackup(bacaFileBackup(berkas(2, TAHAP_2)))
-  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL })
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL, ...PUSTAKA_KOSONG })
 })
 
 test('backup Tahap 3 tetap bisa dipulihkan dan mendapat isi awal olahraga', async () => {
   await (await bukaDb()).clear('program')
   await pulihkanBackup(bacaFileBackup(berkas(3, TAHAP_3)))
-  expect((await buatBackup()).data).toEqual({ ...TAHAP_3, ...OLAHRAGA_AWAL })
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_3, ...OLAHRAGA_AWAL, ...PUSTAKA_KOSONG })
+})
+
+test('backup Tahap 4 tetap bisa dipulihkan', async () => {
+  await pulihkanBackup(bacaFileBackup(berkas(4, TAHAP_4)))
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_4, ...PUSTAKA_KOSONG })
 })
 
 test('backup Tahap 1 tetap bisa dipulihkan', async () => {

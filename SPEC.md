@@ -55,8 +55,11 @@ istilah teknis dan pandu langkah demi langkah.
 - Pencarian dan kalender suasana hati.
 
 ### 3.6 Perpustakaan riset
-- Simpan PDF, link, dan catatan; label topik; poin penting.
-- Pencarian dan saring per label; salin sitasi format baku.
+- Simpan data sumber, link, dan catatan; label topik; poin penting;
+  status baca. File PDF tidak disimpan di aplikasi, cukup link-nya
+  (misalnya ke Google Drive).
+- Pencarian dan saring per label dan status baca; salin sitasi format
+  APA edisi 7.
 - Tanpa ringkasan otomatis (ringkasan dibuat di Claude lalu ditempel).
 
 ### 3.7 Weekly review

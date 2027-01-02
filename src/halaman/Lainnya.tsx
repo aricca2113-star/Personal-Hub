@@ -2,7 +2,7 @@ import { BookOpen, CalendarCheck, ChevronRight, Library, Settings } from 'lucide
 
 const ISI = [
   { alamat: 'jurnal', nama: 'Jurnal', ket: 'Catatan dan suasana hati harian', Ikon: BookOpen },
-  { alamat: 'perpustakaan', nama: 'Perpustakaan', ket: 'PDF, link, dan catatan riset', Ikon: Library },
+  { alamat: 'perpustakaan', nama: 'Perpustakaan', ket: 'Sumber, link, dan catatan riset', Ikon: Library },
   { alamat: 'review', nama: 'Weekly review', ket: 'Ringkasan dan refleksi mingguan', Ikon: CalendarCheck },
   { alamat: 'pengaturan', nama: 'Pengaturan', ket: 'Backup, budget, kategori, dan target protein', Ikon: Settings },
 ]

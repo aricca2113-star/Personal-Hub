@@ -14,7 +14,10 @@ import Jurnal, { TulisJurnal } from './halaman/Jurnal'
 import Olahraga from './halaman/Olahraga'
 import { AturJadwal, AturProgram, RiwayatSesi } from './halaman/AturLatihan'
 import { DaftarMakanan, TambahMakan } from './halaman/Makan'
-import { Perpustakaan, WeeklyReview } from './halaman/Segera'
+import Perpustakaan from './halaman/Perpustakaan'
+import { BahanBaru, UbahBahan } from './halaman/FormBahan'
+import KelolaLabel from './halaman/KelolaLabel'
+import { WeeklyReview } from './halaman/Segera'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
@@ -72,6 +75,16 @@ const HALAMAN: Record<string, Halaman> = {
     kembali: (tanggal) => `jurnal/${tanggal.slice(0, 7)}`,
   },
   perpustakaan: { judul: 'Perpustakaan', Isi: Perpustakaan, induk: 'lainnya' },
+  // Komponennya sama, supaya pencarian dan saringan tetap ada saat rincian dibuka dan ditutup.
+  bahan: { judul: 'Rincian bahan', Isi: Perpustakaan, induk: 'perpustakaan' },
+  'tambah-bahan': { judul: 'Tambah bahan', Isi: BahanBaru, induk: 'perpustakaan' },
+  'ubah-bahan': {
+    judul: 'Ubah bahan',
+    Isi: UbahBahan,
+    induk: 'perpustakaan',
+    kembali: (id) => `bahan/${id}`,
+  },
+  label: { judul: 'Kelola label', Isi: KelolaLabel, induk: 'perpustakaan' },
   review: { judul: 'Weekly review', Isi: WeeklyReview, induk: 'lainnya' },
   pengaturan: { judul: 'Pengaturan', Isi: Pengaturan, induk: 'lainnya' },
 }

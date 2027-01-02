@@ -45,34 +45,40 @@ export default function KemajuanOlahraga() {
       <div className="dua-kolom rapat">
         <section className="kartu">
           <h2>Sesi per minggu</h2>
-          <p>
-            <span className="angka-besar">{minggu.at(-1)!.sesi}</span> <span className="redup">sesi minggu ini</span>
-          </p>
-          <div className="tren">
-            <div className="batang-batang sesi">
-              {minggu.map((m, i) => (
-                <div key={m.senin} title={`Minggu ${formatTanggalPendek(m.senin)}: ${m.sesi} sesi`}>
-                  <span className="nilai-batang" aria-hidden>
-                    {m.sesi || ''}
-                  </span>
-                  <span
-                    className={`batang ${i === minggu.length - 1 ? 'terpilih' : ''}`}
-                    style={{ height: `${(m.sesi / puncak) * 100}%` }}
-                    role="img"
-                    aria-label={`Minggu mulai ${formatTanggalPendek(m.senin)}: ${m.sesi} sesi`}
-                  />
+          {minggu.some((m) => m.sesi) ? (
+            <>
+              <p>
+                <span className="angka-besar">{minggu.at(-1)!.sesi}</span> <span className="redup">sesi minggu ini</span>
+              </p>
+              <div className="tren">
+                <div className="batang-batang sesi">
+                  {minggu.map((m, i) => (
+                    <div key={m.senin} title={`Minggu ${formatTanggalPendek(m.senin)}: ${m.sesi} sesi`}>
+                      <span className="nilai-batang" aria-hidden>
+                        {m.sesi || ''}
+                      </span>
+                      <span
+                        className={`batang ${i === minggu.length - 1 ? 'terpilih' : ''}`}
+                        style={{ height: `${(m.sesi / puncak) * 100}%` }}
+                        role="img"
+                        aria-label={`Minggu mulai ${formatTanggalPendek(m.senin)}: ${m.sesi} sesi`}
+                      />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="sumbu" aria-hidden>
-              {minggu.map((m, i) => (
-                <span key={m.senin} className={i === minggu.length - 1 ? 'terpilih' : ''}>
-                  {formatTanggalSingkat(m.senin)}
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="redup kecil">Tanggal di bawah batang adalah hari Senin minggu itu.</p>
+                <div className="sumbu" aria-hidden>
+                  {minggu.map((m, i) => (
+                    <span key={m.senin} className={i === minggu.length - 1 ? 'terpilih' : ''}>
+                      {formatTanggalSingkat(m.senin)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="redup kecil">Tanggal di bawah batang adalah hari Senin minggu itu.</p>
+            </>
+          ) : (
+            <p className="redup">Belum ada sesi dalam 6 minggu terakhir.</p>
+          )}
         </section>
 
         <section className="kartu">

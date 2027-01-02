@@ -1,19 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Download, Smartphone, Upload } from 'lucide-react'
-import {
-  BackupTidakValid,
-  bacaFileBackup,
-  buatBackup,
-  namaFileBackup,
-  pulihkanBackup,
-  type FileBackup,
-} from '../data/backup'
+import { BookOpenText, ChevronRight, Download, MessageCircleQuestionMark, Smartphone, Upload } from 'lucide-react'
+import { BackupTidakValid, bacaFileBackup, pulihkanBackup, type FileBackup } from '../data/backup'
 import { simpanPengaturan, type BahasaSitasi } from '../data/db'
+import { bacaBackupTerakhir, catatBackup, simpanFileBackup, teksTerkirim } from '../file'
 import { formatAngka, formatWaktu } from '../format'
 import { usePasang, usePengaturan } from '../kait'
-import { GAGAL_SIMPAN, Pesan, type Kabar } from '../komponen'
+import { GAGAL_BACKUP, GAGAL_SIMPAN, Pesan, type Kabar } from '../komponen'
 import AturKategori from './AturKategori'
 
+declare const __VERSI__: string
 declare const __TANGGAL_VERSI__: string
 
 export default function Pengaturan() {
@@ -24,11 +19,35 @@ export default function Pengaturan() {
         <IsianAngka kunci="budgetBulanan" label="Budget bulanan" awalan="Rp" />
         <IsianAngka kunci="targetProtein" label="Target protein harian" akhiran="gram" />
       </section>
+      <Backup />
+      <ul className="kartu daftar">
+        {[
+          {
+            alamat: 'ekspor',
+            nama: 'Ekspor untuk Claude',
+            ket: 'File berisi datamu, untuk ditanyakan ke Claude',
+            Ikon: MessageCircleQuestionMark,
+          },
+          { alamat: 'panduan', nama: 'Panduan', ket: 'Cara memakai tiap bagian dan pindah perangkat', Ikon: BookOpenText },
+        ].map(({ alamat, nama, ket, Ikon }) => (
+          <li key={alamat}>
+            <a href={`#/${alamat}`}>
+              <Ikon size={22} aria-hidden className="aksen" />
+              <span>
+                {nama}
+                <small>{ket}</small>
+              </span>
+              <ChevronRight size={20} aria-hidden className="redup" />
+            </a>
+          </li>
+        ))}
+      </ul>
       <AturKategori />
       <BahasaSitasiApa />
-      <Backup />
       <Pasang />
-      <p className="redup versi">Versi aplikasi: {formatWaktu(new Date(__TANGGAL_VERSI__))}</p>
+      <p className="redup kecil">
+        Versi aplikasi {__VERSI__}, {formatWaktu(new Date(__TANGGAL_VERSI__))}
+      </p>
     </>
   )
 }
@@ -47,7 +66,7 @@ function IsianAngka(p: { kunci: 'budgetBulanan' | 'targetProtein'; label: string
       setDraf(null)
       setKabar({ jenis: 'sukses', teks: angka ? 'Tersimpan.' : 'Dikosongkan.' })
     } catch {
-      setKabar({ jenis: 'gagal', teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.' })
+      setKabar(GAGAL_SIMPAN)
     }
   }
 
@@ -118,10 +137,8 @@ function BahasaSitasiApa() {
   )
 }
 
-const KUNCI_BACKUP_TERAKHIR = 'personal-hub:backup-terakhir'
-
 function Backup() {
-  const [terakhir, setTerakhir] = useState(() => localStorage.getItem(KUNCI_BACKUP_TERAKHIR))
+  const [terakhir, setTerakhir] = useState(bacaBackupTerakhir)
   const [calon, setCalon] = useState<FileBackup | null>(null)
   const [kabar, setKabar] = useState<Kabar>(null)
   const [sibuk, setSibuk] = useState(false)
@@ -131,19 +148,11 @@ function Backup() {
     setKabar(null)
     setCalon(null)
     try {
-      const b = await buatBackup()
-      const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }))
-      const nama = namaFileBackup(new Date(b.dibuat))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = nama
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      localStorage.setItem(KUNCI_BACKUP_TERAKHIR, b.dibuat)
-      setTerakhir(b.dibuat)
-      setKabar({ jenis: 'sukses', teks: `File ${nama} dikirim ke folder Download.` })
+      const { nama, dibuat } = await simpanFileBackup()
+      setTerakhir(dibuat)
+      setKabar({ jenis: 'sukses', teks: teksTerkirim(nama) })
     } catch {
-      setKabar({ jenis: 'gagal', teks: 'Backup gagal dibuat. Tutup aplikasi, buka lagi, lalu coba ulang.' })
+      setKabar(GAGAL_BACKUP)
     }
   }
 
@@ -162,6 +171,8 @@ function Backup() {
     setSibuk(true)
     try {
       await pulihkanBackup(b)
+      catatBackup(b.dibuat)
+      setTerakhir(b.dibuat)
       setKabar({ jenis: 'sukses', teks: 'Data berhasil dipulihkan.' })
     } catch (e) {
       setKabar({

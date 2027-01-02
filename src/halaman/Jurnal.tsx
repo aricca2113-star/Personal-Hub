@@ -43,7 +43,7 @@ export default function Jurnal() {
     <>
       <a className="tombol" href={`#/tulis/${hariIni}`}>
         <NotebookPen size={20} aria-hidden />
-        {semua.some((j) => j.tanggal === hariIni) ? 'Ubah catatan hari ini' : 'Tulis catatan hari ini'}
+        {semua.some((j) => j.tanggal === hariIni) ? 'Ubah jurnal hari ini' : 'Tulis jurnal hari ini'}
       </a>
       <DrafTertinggal />
       <div className="kotak cari">
@@ -168,6 +168,7 @@ function Kalender({ bulan, hariIni, semua }: { bulan: string; hariIni: string; s
           )
         })}
       </div>
+      {!semua.length && <p className="redup">Belum ada catatan. Ketuk tanggal untuk menulis, juga untuk hari yang sudah lewat.</p>}
       <p className="keterangan kecil redup">
         {SUASANA.map(({ nilai, nama, Ikon }) => (
           <span key={nilai}>

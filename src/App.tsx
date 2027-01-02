@@ -18,6 +18,8 @@ import Perpustakaan from './halaman/Perpustakaan'
 import { BahanBaru, UbahBahan } from './halaman/FormBahan'
 import KelolaLabel from './halaman/KelolaLabel'
 import Review from './halaman/Review'
+import Ekspor from './halaman/Ekspor'
+import Panduan from './halaman/Panduan'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
@@ -69,7 +71,7 @@ const HALAMAN: Record<string, Halaman> = {
   lainnya: { judul: 'Lainnya', Isi: Lainnya },
   jurnal: { judul: 'Jurnal', Isi: Jurnal, induk: 'lainnya' },
   tulis: {
-    judul: 'Catatan harian',
+    judul: 'Tulis jurnal',
     Isi: TulisJurnal,
     induk: 'jurnal',
     kembali: (tanggal) => `jurnal/${tanggal.slice(0, 7)}`,
@@ -87,6 +89,8 @@ const HALAMAN: Record<string, Halaman> = {
   label: { judul: 'Kelola label', Isi: KelolaLabel, induk: 'perpustakaan' },
   review: { judul: 'Weekly review', Isi: Review, induk: 'lainnya' },
   pengaturan: { judul: 'Pengaturan', Isi: Pengaturan, induk: 'lainnya' },
+  ekspor: { judul: 'Ekspor untuk Claude', Isi: Ekspor, induk: 'pengaturan' },
+  panduan: { judul: 'Panduan', Isi: Panduan, induk: 'pengaturan' },
 }
 
 export default function App() {

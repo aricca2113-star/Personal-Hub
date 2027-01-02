@@ -4,6 +4,7 @@ dist
 
 # Data pribadi tidak boleh masuk repository (repository ini publik)
 personal-hub-backup-*.json
+personal-hub-untuk-claude-*
 mutasi*
 *.pdf
 *.csv

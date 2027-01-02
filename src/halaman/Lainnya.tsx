@@ -4,7 +4,7 @@ const ISI = [
   { alamat: 'jurnal', nama: 'Jurnal', ket: 'Catatan dan suasana hati harian', Ikon: BookOpen },
   { alamat: 'perpustakaan', nama: 'Perpustakaan', ket: 'Sumber, link, dan catatan riset', Ikon: Library },
   { alamat: 'review', nama: 'Weekly review', ket: 'Ringkasan dan refleksi mingguan', Ikon: CalendarCheck },
-  { alamat: 'pengaturan', nama: 'Pengaturan', ket: 'Backup, budget, kategori, dan target protein', Ikon: Settings },
+  { alamat: 'pengaturan', nama: 'Pengaturan', ket: 'Budget, backup, ekspor untuk Claude, dan panduan', Ikon: Settings },
 ]
 
 export default function Lainnya() {

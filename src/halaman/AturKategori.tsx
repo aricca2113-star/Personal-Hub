@@ -5,7 +5,7 @@ import { kategoriTetap, PINDAH } from '../data/kategori'
 import { hapusKategori, simpanKategori } from '../data/keuangan'
 import { formatRupiah } from '../format'
 import { useKategori } from '../kait'
-import { IsianRupiah, Pesan, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, IsianRupiah, Pesan, TombolHapus, type Kabar } from '../komponen'
 
 export default function AturKategori() {
   const kategori = useKategori() ?? []
@@ -56,9 +56,8 @@ export default function AturKategori() {
 function FormKategori({ k, semua, selesai }: { k?: Kategori; semua: Kategori[]; selesai: () => void }) {
   const [nama, setNama] = useState(k?.nama ?? '')
   const [budget, setBudget] = useState(k?.budget ?? 0)
-  const [yakin, setYakin] = useState(false)
   const [kabar, setKabar] = useState<Kabar>(null)
-  const gagal = () => setKabar({ jenis: 'gagal', teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.' })
+  const gagal = () => setKabar(GAGAL_SIMPAN)
 
   function simpan(e: FormEvent) {
     e.preventDefault()
@@ -94,16 +93,13 @@ function FormKategori({ k, semua, selesai }: { k?: Kategori; semua: Kategori[]; 
       <div className="baris-tombol">
         <button className="tombol">Simpan</button>
         {k && !kategoriTetap(k.id) && (
-          <button
-            type="button"
-            className={`tombol ${yakin ? 'bahaya' : 'kedua'}`}
-            onClick={() => (yakin ? hapusKategori(k.id).then(selesai, gagal) : setYakin(true))}
-          >
-            {yakin ? 'Ketuk lagi untuk menghapus' : 'Hapus'}
-          </button>
+          <TombolHapus
+            teks="Hapus"
+            akibat="Transaksi di kategori ini akan dipindah ke Lainnya."
+            hapus={() => hapusKategori(k.id).then(selesai, gagal)}
+          />
         )}
       </div>
-      {yakin && <p className="redup">Transaksi di kategori ini akan dipindah ke Lainnya.</p>}
     </form>
   )
 }

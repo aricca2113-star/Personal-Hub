@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { gantiLabel, hapusLabel, semuaLabel } from '../data/pustaka'
 import { formatAngka } from '../format'
 import { useBahan } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, Pesan, TombolHapus, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, GagalBaca, Kosong, Pesan, TombolHapus, type Kabar } from '../komponen'
 
 export default function KelolaLabel() {
   const bahan = useBahan()
@@ -11,7 +11,7 @@ export default function KelolaLabel() {
   if (bahan === null) return <GagalBaca />
   if (!bahan) return null
   const semua = semuaLabel(bahan)
-  if (!semua.length) return <p className="redup">Belum ada label. Label dibuat saat mengisi bahan.</p>
+  if (!semua.length) return <Kosong>Belum ada label. Label dibuat saat mengisi bahan.</Kosong>
   return (
     <section className="kartu daftar">
       <ul>

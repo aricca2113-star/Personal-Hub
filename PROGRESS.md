@@ -57,7 +57,7 @@ Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: daftar cek
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 sampai 4 tetap bisa dipulihkan.
 
 ### Tahap 6: Weekly review dan beranda lengkap (2 Januari 2027)
-Kode selesai dan diuji dengan data tiruan lima minggu di peramban komputer, ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 5. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: daftar cek lolos. Butir 8 (ajakan refleksi di Beranda) menunggu hari Senin.
 
 Perbaikan Tahap 5:
 - Pilihan "Bahasa sitasi" di Pengaturan: Inggris (isi awal) atau Indonesia.
@@ -73,10 +73,35 @@ Beranda:
 
 Backup dan restore mencakup refleksi, drafnya, dan riwayat target. Backup dari Tahap 1 sampai 5 tetap bisa dipulihkan.
 
+### Tahap 7: Ekspor, perapian, dan uji menyeluruh (2 Januari 2027)
+Kode selesai. Semua alur Tahap 1 sampai 7 diuji dengan data tiruan di peramban komputer, ukuran layar HP dan laptop. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+
+Ekspor untuk Claude (di Pengaturan):
+- Satu file teks berisi penjelasan isi, ringkasan angka, dan tabel rincian. Rentang dan bagiannya bisa dipilih.
+- Peringatan data pribadi muncul sebelum file disimpan. Ada 5 contoh pertanyaan dengan tombol salin.
+
+Pengingat dan keterangan:
+- Beranda mengingatkan kalau backup terakhir lebih dari 7 hari lalu, dengan tombol Simpan backup.
+- Pengaturan menampilkan tanggal backup terakhir, Panduan, dan versi aplikasi (1.0.0).
+
+Cacat yang ditemukan dan diperbaiki:
+- Saat pindah isian dari papan ketik, isian bisa tertutup menu bawah.
+- Catatan makan terhapus dengan satu ketukan. Sekarang perlu dua ketukan seperti bagian lain.
+- Tombol melebar sepanjang layar di laptop.
+- Grafik tanpa data tampil sebagai kotak kosong. Sekarang ada tulisannya, dan semua keadaan kosong memakai bentuk yang sama.
+- Tulisan suasana hati terpotong di HP yang sangat sempit.
+- Setelah restore, perangkat baru masih menulis "Belum pernah backup".
+- Istilah dan pesan berbeda untuk hal yang sama, misalnya jurnal dan catatan harian.
+
+Hasil uji:
+- Backup lalu restore di perangkat kosong: semua data sama persis, dari HP ke laptop dan sebaliknya.
+- Data 12 bulan (1.839 transaksi, 209 sesi, 2.786 catatan makan, 299 jurnal) di komputer yang diperlambat 4 kali: pindah halaman di bawah 0,4 detik, restore 1,4 detik.
+- Tanpa internet: 13 halaman, baca PDF mutasi, dan ekspor berfungsi.
+- Pembaruan dari versi Tahap 6: pemberitahuan muncul dan data tetap utuh.
+
 ## Keputusan
 - Restore mengganti semua data, tidak menggabungkan.
 - Versi baru dipasang hanya setelah pemilik menekan "Perbarui", supaya isian yang sedang diketik tidak hilang.
-- Halaman yang belum dibuat menampilkan nomor tahapnya, bukan data contoh.
 - Repository publik, jadi data pribadi tidak boleh masuk ke sini.
 - Pindah dana dikenali otomatis untuk: antar kantong, rekening atau dompet digital atas nama pemilik, pencairan dompet digital, dan tarik tunai (pemakaian tunai dicatat manual).
 - Transfer ke orang lain dan biaya bank masuk Lainnya sampai pemilik mengubahnya.
@@ -114,7 +139,18 @@ Backup dan restore mencakup refleksi, drafnya, dan riwayat target. Backup dari T
 - Beban naik = beban tertinggi minggu itu lebih besar dari sesi terakhir sebelum minggu itu.
 - Menghapus target ikut menghapus riwayat kemajuannya. Untuk backup lama, riwayat mulai dari tanggal backup itu.
 
+- Keputusan pemilik: istilah sitasi lain (`pp.`, `Vol.`, `Report No.`) tidak diganti.
+- Keputusan pemilik: hari tanpa catatan protein tetap dihitung belum tercapai.
+- Rentang ekspor memakai bulan kalender: "3 bulan terakhir" berarti bulan ini dan dua bulan sebelumnya.
+- Di file ekspor, deretan 8 angka atau lebih pada nama dan catatan transaksi disamarkan, hanya 4 angka terakhir yang tampil. Nomor rekening dan draf tidak ikut.
+- Bagian Weekly review di ekspor berisi ringkasan semua bagian, walau bagian lain tidak dipilih.
+- Perangkat yang belum pernah backup diingatkan setelah lebih dari 7 hari sejak aplikasi pertama dibuka di versi ini.
+- Setelah restore, tanggal backup terakhir mengikuti tanggal file yang dipulihkan.
+- Nomor versi aplikasi diambil dari `package.json`. Naikkan setiap ada perubahan yang terbit.
+
 ## Masalah terbuka
+- Tahap 7 belum diuji di HP Android asli, termasuk tampilan saat papan ketik HP terbuka.
+- File ekspor 12 bulan data tiruan sekitar 0,5 MB. Kalau terlalu panjang untuk Claude, pakai rentang yang lebih pendek.
 - Jadwal latihan tidak punya riwayat: mengubah jadwal mingguan ikut mengubah jumlah sesi terjadwal di minggu-minggu lama.
 - Dua bahan dengan penulis dan tahun yang sama belum diberi tanda 2024a dan 2024b di sitasi.
 - Angka protein bawaan adalah perkiraan umum, belum dicocokkan dengan tabel gizi resmi.
@@ -124,4 +160,10 @@ Backup dan restore mencakup refleksi, drafnya, dan riwayat target. Backup dari T
 - `npm audit` mencatat 4 peringatan sedang pada alat perakit (`workbox-build`). Tidak ikut ke aplikasi; perbarui saat versi baru tersedia.
 
 ## Berikutnya
-Tahap 7: Ekspor untuk Claude, perapian tampilan, dan uji menyeluruh di HP dan laptop termasuk backup lalu restore.
+Semua tahap di SPEC.md selesai. Yang tersisa: pemilik menggabungkan Tahap 7 dan menjalankan daftar cek akhir di HP dan laptop. Perbaikan berikutnya berdasarkan pemakaian sehari-hari.
+
+Sengaja tidak dikerjakan:
+- Sinkron otomatis antara HP dan laptop. Pindah data memakai file backup.
+- Claude di dalam aplikasi. Data dibawa lewat file ekspor.
+- Menyimpan file PDF di aplikasi.
+- Mencatat beban per set.

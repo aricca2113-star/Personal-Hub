@@ -14,7 +14,7 @@ import {
 } from '../data/olahraga'
 import { dariIso, formatHariPanjang, formatKg, formatTanggal } from '../format'
 import { useAlamat, useJadwalLatihan, useProgram, useSesi } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, IsianTakar, Pesan, TombolHapus, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, GagalBaca, IsianTakar, Kosong, Pesan, TombolHapus, type Kabar } from '../komponen'
 import { DaftarAngka } from './Olahraga'
 import { URUTAN_HARI } from './Target'
 
@@ -207,7 +207,7 @@ export function RiwayatSesi() {
   const [terbuka, setTerbuka] = useState<string | null>(null)
   if (sesi === null) return <GagalBaca />
   if (!sesi) return null
-  if (!sesi.length) return <p className="redup">Belum ada sesi. Sesi muncul di sini setelah menekan Selesai latihan.</p>
+  if (!sesi.length) return <Kosong>Belum ada sesi. Sesi muncul di sini setelah menekan Selesai latihan.</Kosong>
   return (
     <ul className="kartu daftar">
       {sesi.toReversed().map((s) => (

@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileUp, Plus } from 'lucide-react'
 import type { Aturan, Kategori, Transaksi } from '../data/db'
-import { buatAturan, LAINNYA, PINDAH } from '../data/kategori'
+import { buatAturan, LAINNYA, namaKategori, PINDAH } from '../data/kategori'
 import { hapusCatatan, hitungSerupa, ringkas, terapkanAturan, ubahKategori, type Ringkasan } from '../data/keuangan'
 import {
   formatAngka,
@@ -15,7 +15,7 @@ import {
   isoBulan,
 } from '../format'
 import { useAlamat, useKategori, usePengaturan, useTransaksi } from '../kait'
-import { Dialog, Garis, IsiTransaksi, namaKategori, Pesan, SisaBudget, type Kabar } from '../komponen'
+import { Dialog, GAGAL_SIMPAN, GagalBaca, Garis, IsiTransaksi, Pesan, SisaBudget, TombolHapus, type Kabar } from '../komponen'
 import { FormCatat } from './Catat'
 
 const bukaBulan = (bulan: string) => window.location.replace(`#/keuangan/${bulan}`)
@@ -40,9 +40,7 @@ export default function Keuangan() {
     return m
   }, [semua])
 
-  if (semua === null || kategori === null) {
-    return <p role="alert">Data tidak bisa dibaca. Tutup aplikasi, lalu buka lagi.</p>
-  }
+  if (semua === null || kategori === null) return <GagalBaca />
   if (!semua || !kategori || budget === undefined) return null
 
   const isi = perBulan.get(bulan) ?? []
@@ -98,7 +96,7 @@ export default function Keuangan() {
       {transaksi && (
         <Dialog
           key={transaksi.id}
-          judul={transaksi.sumber === 'tunai' ? 'Ubah catatan' : 'Ubah kategori'}
+          judul={transaksi.sumber === 'tunai' ? 'Ubah pengeluaran' : 'Ubah kategori'}
           tutup={() => setDipilih(null)}
         >
           {transaksi.sumber === 'tunai' ? (
@@ -126,7 +124,7 @@ function PerKategori({ r, kategori, pilih }: { r: Ringkasan; kategori: Kategori[
   return (
     <section className="kartu">
       <h2>Per kategori</h2>
-      {baris.length === 0 && <p className="redup">Belum ada pengeluaran bulan ini.</p>}
+      {baris.length === 0 && <p className="redup">Belum ada pengeluaran di bulan ini.</p>}
       <ul className="per-kategori">
         {baris.map((k) => (
           <li key={k.id}>
@@ -165,6 +163,14 @@ function Tren(p: {
     b,
     keluar: ringkas(p.perBulan.get(b) ?? []).keluar,
   }))
+  if (!data.some((d) => d.keluar)) {
+    return (
+      <section className="kartu">
+        <h2>Pengeluaran per bulan</h2>
+        <p className="redup">Belum ada pengeluaran dalam 6 bulan ini.</p>
+      </section>
+    )
+  }
   const puncak = Math.max(1, p.budget ?? 0, ...data.map((d) => d.keluar))
   return (
     <section className="kartu">
@@ -234,7 +240,11 @@ function Daftar(p: {
           </optgroup>
         </select>
       </div>
-      {tampil.length === 0 && <p className="redup kosong">Tidak ada transaksi.</p>}
+      {tampil.length === 0 && (
+        <p className="redup kosong">
+          {p.isi.length ? 'Tidak ada transaksi untuk pilihan ini.' : 'Belum ada transaksi di bulan ini.'}
+        </p>
+      )}
       <ul>
         {tampil.map((t, i) => (
           <Fragment key={t.id}>
@@ -251,8 +261,6 @@ function Daftar(p: {
   )
 }
 
-const GAGAL: Kabar = { jenis: 'gagal', teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.' }
-
 function UbahKategori(p: { t: Transaksi; semua: Transaksi[]; kategori: Kategori[]; selesai: () => void }) {
   const { t } = p
   const [tawaran, setTawaran] = useState<{ aturan: Aturan; serupa: number } | null>(null)
@@ -266,7 +274,7 @@ function UbahKategori(p: { t: Transaksi; semua: Transaksi[]; kategori: Kategori[
       await ubahKategori(t.id, id)
       setTawaran({ aturan, serupa: hitungSerupa(aturan, p.semua, t.id) })
     } catch {
-      setKabar(GAGAL)
+      setKabar(GAGAL_SIMPAN)
     }
   }
 
@@ -275,7 +283,7 @@ function UbahKategori(p: { t: Transaksi; semua: Transaksi[]; kategori: Kategori[
       await terapkanAturan(a)
       p.selesai()
     } catch {
-      setKabar(GAGAL)
+      setKabar(GAGAL_SIMPAN)
     }
   }
 
@@ -320,17 +328,15 @@ function UbahKategori(p: { t: Transaksi; semua: Transaksi[]; kategori: Kategori[
 }
 
 function UbahCatatan({ t, selesai }: { t: Transaksi; selesai: () => void }) {
-  const [yakin, setYakin] = useState(false)
   const [kabar, setKabar] = useState<Kabar>(null)
   return (
     <>
       <FormCatat awal={t} selesai={selesai} />
-      <button
-        className={`tombol ${yakin ? 'bahaya' : 'kedua'}`}
-        onClick={() => (yakin ? hapusCatatan(t.id).then(selesai, () => setKabar(GAGAL)) : setYakin(true))}
-      >
-        {yakin ? 'Ketuk lagi untuk menghapus' : 'Hapus catatan'}
-      </button>
+      <TombolHapus
+        teks="Hapus"
+        akibat="Pengeluaran ini tidak dihitung lagi."
+        hapus={() => hapusCatatan(t.id).then(selesai, () => setKabar(GAGAL_SIMPAN))}
+      />
       <Pesan kabar={kabar} />
     </>
   )

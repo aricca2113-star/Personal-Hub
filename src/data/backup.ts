@@ -1,4 +1,12 @@
-import { bukaDb, isiAwalKeuangan, isiAwalOlahraga, kabariPerubahan, VERSI_DATA } from './db'
+import { isoTanggal } from '../format'
+import {
+  bukaDb,
+  isiAwalKeuangan,
+  isiAwalOlahraga,
+  isiAwalRiwayat,
+  kabariPerubahan,
+  VERSI_DATA,
+} from './db'
 
 const APLIKASI = 'personal-hub'
 const FORMAT = 1
@@ -72,6 +80,13 @@ export async function pulihkanBackup(b: FileBackup) {
     }
     if (b.versiData < 2) await isiAwalKeuangan((n) => tx.objectStore(n))
     if (b.versiData < 4) await isiAwalOlahraga((n) => tx.objectStore(n))
+    if (b.versiData < 6) {
+      await isiAwalRiwayat(
+        await tx.objectStore('target').getAll(),
+        (r) => tx.objectStore('riwayatTarget').put(r),
+        isoTanggal(new Date(b.dibuat)),
+      )
+    }
     await tx.done
   } catch {
     tx.done.catch(() => {})

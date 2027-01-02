@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { bacaPengaturan, bukaDb, dengarkanPerubahan, type Pengaturan } from './data/db'
+import { bacaPengaturan, bukaDb, dengarkanPerubahan, type KunciPengaturan } from './data/db'
+import { bacaDataReview } from './data/review'
 import { isoTanggal } from './format'
 
 /** Membaca ulang setiap kali data berubah. `undefined` = masih dibaca, `null` = gagal dibaca. */
@@ -23,7 +24,7 @@ function useData<T>(baca: () => Promise<T>, kunci: string) {
 }
 
 /** `undefined` = masih dibaca, `null` = belum diisi. */
-export const usePengaturan = (kunci: Pengaturan['kunci']) =>
+export const usePengaturan = <K extends KunciPengaturan>(kunci: K) =>
   useData(async () => (await bacaPengaturan(kunci)) ?? null, kunci)
 
 /** Semua transaksi, atau satu bulan saja (2026-12). Urut dari yang terbaru. */
@@ -62,6 +63,11 @@ export const useMakan = (dari: string, sampai: string) =>
 /** Semua bahan perpustakaan, urut dari yang terbaru ditambahkan. */
 export const useBahan = () => useData(async () => (await (await bukaDb()).getAll('bahan')).reverse(), '')
 export const useDrafBahan = () => useData(async () => (await bukaDb()).getAll('drafBahan'), '')
+
+export const useDataReview = () => useData(bacaDataReview, '')
+export const useRefleksi = () => useData(async () => (await bukaDb()).getAll('refleksi'), '')
+/** Refleksi yang belum disimpan. */
+export const useDrafRefleksi = () => useData(async () => (await bukaDb()).getAll('drafRefleksi'), '')
 
 /** Ikut berganti saat lewat tengah malam atau saat aplikasi dibuka lagi. */
 export function useHariIni() {

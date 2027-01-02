@@ -11,19 +11,19 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Jurnal as JenisJurnal, Suasana } from '../data/db'
-import { buangDraf, cariJurnal, cuplikan, kotakKalender, simpanDraf, simpanJurnal } from '../data/jurnal'
+import { buangDraf, cariJurnal, cuplikan, kotakKalender, NAMA_SUASANA, simpanDraf, simpanJurnal } from '../data/jurnal'
 import { dariIso, formatAngka, formatBulan, formatTanggal, geserBulan, isoTanggal } from '../format'
 import { useAlamat, useDrafJurnal, useHariIni, useJurnal } from '../kait'
 import { GAGAL_SIMPAN, GagalBaca, Pesan, TombolHapus, type Kabar } from '../komponen'
 import { namaHari, URUTAN_HARI } from './Target'
 
 const SUASANA: { nilai: Suasana; nama: string; Ikon: LucideIcon }[] = [
-  { nilai: 1, nama: 'Buruk', Ikon: Angry },
-  { nilai: 2, nama: 'Kurang', Ikon: Frown },
-  { nilai: 3, nama: 'Baik', Ikon: Smile },
-  { nilai: 4, nama: 'Hebat', Ikon: Laugh },
+  { nilai: 1, nama: NAMA_SUASANA[1], Ikon: Angry },
+  { nilai: 2, nama: NAMA_SUASANA[2], Ikon: Frown },
+  { nilai: 3, nama: NAMA_SUASANA[3], Ikon: Smile },
+  { nilai: 4, nama: NAMA_SUASANA[4], Ikon: Laugh },
 ]
-const suasana = (n: Suasana | null | undefined) => SUASANA.find((s) => s.nilai === n)
+export const suasana = (n: Suasana | null | undefined) => SUASANA.find((s) => s.nilai === n)
 
 const bukaBulan = (bulan: string) => window.location.replace(`#/jurnal/${bulan}`)
 
@@ -72,7 +72,7 @@ export default function Jurnal() {
 }
 
 /** Jalan kembali ke tulisan yang belum disimpan, termasuk dari hari-hari sebelumnya. */
-export function DrafTertinggal() {
+function DrafTertinggal() {
   const draf = useDrafJurnal()
   if (!draf?.length) return null
   return (

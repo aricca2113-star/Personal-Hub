@@ -47,7 +47,7 @@ Olahraga:
 - Backup dan restore mencakup semuanya, termasuk draf jurnal. Backup dari Tahap 1, 2, dan 3 tetap bisa dipulihkan dan mendapat contoh program dan makanan.
 
 ### Tahap 5: Perpustakaan riset (2 Januari 2027)
-Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 4. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: daftar cek lolos.
 
 - Bahan: enam jenis, penulis lebih dari satu, link sumber dan link file, label topik, poin penting, ringkasan, dan status baca. Tanggal ditambahkan dan tanggal selesai dibaca tersimpan untuk weekly review.
 - Tambah cepat cukup dengan judul dan link. Isian lengkap yang belum disimpan aman sebagai draf.
@@ -55,6 +55,23 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, t
 - Salin sitasi APA edisi 7 untuk daftar pustaka dan dalam teks, dengan pemberitahuan data yang belum diisi.
 - Di laptop, daftar dan rincian berdampingan.
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 sampai 4 tetap bisa dipulihkan.
+
+### Tahap 6: Weekly review dan beranda lengkap (2 Januari 2027)
+Kode selesai dan diuji dengan data tiruan lima minggu di peramban komputer, ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 5. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+
+Perbaikan Tahap 5:
+- Pilihan "Bahasa sitasi" di Pengaturan: Inggris (isi awal) atau Indonesia.
+
+Weekly review:
+- Satu halaman per minggu, Senin sampai Minggu, bisa pindah minggu. Isinya keuangan, kebiasaan, target, olahraga, jurnal, dan perpustakaan, dengan 3 sampai 5 kalimat sorotan berbasis aturan.
+- Refleksi tiga isian per minggu dengan draf otomatis, dan tombol Salin ringkasan.
+- Riwayat kemajuan target mulai disimpan: satu catatan per target per hari saat kemajuannya berubah.
+
+Beranda:
+- Disusun ulang: budget, kebiasaan, latihan dan protein, pengingat draf jurnal, tombol cepat, lalu kartu weekly review. Lebih dari 6 kebiasaan diringkas jadi 5 dengan tombol untuk melihat sisanya.
+- Hari Senin ada ajakan mengisi refleksi minggu lalu kalau belum diisi.
+
+Backup dan restore mencakup refleksi, drafnya, dan riwayat target. Backup dari Tahap 1 sampai 5 tetap bisa dipulihkan.
 
 ## Keputusan
 - Restore mengganti semua data, tidak menggabungkan.
@@ -82,14 +99,23 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, t
 - Rata-rata protein hanya menghitung hari yang ada catatannya, termasuk hari ini.
 - Keputusan pemilik: beban dan repetisi tetap dicatat per latihan, dan isian awal tetap dari sesi terakhir.
 - Keputusan pemilik: file PDF tidak disimpan di aplikasi, hanya data sumber, link, dan catatan.
-- Keputusan pemilik: format sitasi APA edisi 7. Istilahnya memakai bentuk baku bahasa Inggris (`&`, `et al.`, `n.d.`).
+- Keputusan pemilik: format sitasi APA edisi 7. Isi awalnya istilah Inggris (`&`, `et al.`, `n.d.`); pilihan Indonesia hanya mengganti tiga itu menjadi `dan`, `dkk.`, `t.t.`. Istilah lain seperti `pp.`, `Vol.`, dan `Report No.` tetap.
 - Kata terakhir nama penulis dianggap nama belakang, kecuali ditulis "Belakang, Depan" atau ditandai sebagai lembaga.
 - Judul di sitasi disalin persis seperti diketik. Halaman buku dan laporan disimpan tetapi tidak masuk sitasi, sesuai APA.
 - Label ada selama dipakai: label yang tidak dipakai bahan mana pun hilang sendiri.
 - Tanggal selesai dibaca terhapus kalau status diubah dari Selesai, dan bisa diubah di formulir.
 - Tambah cepat menebak jenis dari link: DOI jadi jurnal, link penyimpanan file jadi lainnya, sisanya situs web.
+- Keputusan pemilik: minggu di weekly review mulai hari Senin.
+- Minggu berjalan dibandingkan dengan hari yang sama di minggu lalu (misalnya Sen–Rab), bukan dengan minggu lalu yang utuh.
+- Kalau mutasi bank minggu itu belum di-upload sedangkan minggu sebelumnya sudah, persentase naik turun tidak ditampilkan karena tidak adil. Jumlah minggu sebelumnya tetap ditulis.
+- Sisa budget di minggu lama dihitung untuk bulan saat minggu itu berakhir, sampai hari Minggu itu, dengan angka budget yang berlaku sekarang.
+- Beruntun terpanjang diambil dari hitungan tertinggi yang dicapai di minggu itu.
+- Target protein dihitung dari semua hari yang sudah lewat di minggu itu; hari yang tidak dicatat dianggap belum tercapai.
+- Beban naik = beban tertinggi minggu itu lebih besar dari sesi terakhir sebelum minggu itu.
+- Menghapus target ikut menghapus riwayat kemajuannya. Untuk backup lama, riwayat mulai dari tanggal backup itu.
 
 ## Masalah terbuka
+- Jadwal latihan tidak punya riwayat: mengubah jadwal mingguan ikut mengubah jumlah sesi terjadwal di minggu-minggu lama.
 - Dua bahan dengan penulis dan tahun yang sama belum diberi tanda 2024a dan 2024b di sitasi.
 - Angka protein bawaan adalah perkiraan umum, belum dicocokkan dengan tabel gizi resmi.
 - Belanja memakai saldo dompet digital atau bank lain tidak terlihat di laporan Jago, kecuali dicatat manual.
@@ -98,4 +124,4 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, t
 - `npm audit` mencatat 4 peringatan sedang pada alat perakit (`workbox-build`). Tidak ikut ke aplikasi; perbarui saat versi baru tersedia.
 
 ## Berikutnya
-Tahap 6: Weekly review dan beranda lengkap. Perlu dari pemilik: hari mulai minggu untuk review (Senin atau Minggu).
+Tahap 7: Ekspor untuk Claude, perapian tampilan, dan uji menyeluruh di HP dan laptop termasuk backup lalu restore.

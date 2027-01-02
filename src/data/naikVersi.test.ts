@@ -32,12 +32,21 @@ const OLAHRAGA_AWAL = {
   sesi: [],
   makan: [],
 }
-const PUSTAKA_KOSONG = { bahan: [], drafBahan: [] }
+const REVIEW_KOSONG = { riwayatTarget: [], refleksi: [], drafRefleksi: [] }
+const PUSTAKA_KOSONG = { bahan: [], drafBahan: [], ...REVIEW_KOSONG }
 const TAHAP_4 = {
   ...TAHAP_3,
   ...OLAHRAGA_AWAL,
   makan: [
     { id: 'm', tanggal: '2027-01-01', waktu: 'siang', makanan: 'x', nama: 'Uji', satuan: 'porsi', protein: 9, porsi: 1 },
+  ],
+}
+const TAHAP_5 = {
+  ...TAHAP_4,
+  bahan: [],
+  drafBahan: [],
+  target: [
+    { id: 't', judul: 'Uji', catatan: '', jenis: 'angka', tahap: [], kini: 3, sasaran: 12, satuan: 'x', langkah: 1 },
   ],
 }
 const berkas = (versiData: number, data: object) =>
@@ -72,6 +81,16 @@ test('backup Tahap 3 tetap bisa dipulihkan dan mendapat isi awal olahraga', asyn
 test('backup Tahap 4 tetap bisa dipulihkan', async () => {
   await pulihkanBackup(bacaFileBackup(berkas(4, TAHAP_4)))
   expect((await buatBackup()).data).toEqual({ ...TAHAP_4, ...PUSTAKA_KOSONG })
+})
+
+test('backup Tahap 5 tetap bisa dipulihkan, riwayat target mulai dari tanggal backup', async () => {
+  await pulihkanBackup(bacaFileBackup(berkas(5, TAHAP_5)))
+  const keadaan = { jenis: 'angka', nilai: 3, total: 12 }
+  expect((await buatBackup()).data).toEqual({
+    ...TAHAP_5,
+    ...REVIEW_KOSONG,
+    riwayatTarget: [{ id: '2027-01-01|t', tanggal: '2027-01-01', target: 't', awal: keadaan, akhir: keadaan }],
+  })
 })
 
 test('backup Tahap 1 tetap bisa dipulihkan', async () => {

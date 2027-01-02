@@ -8,10 +8,10 @@ import {
   pulihkanBackup,
   type FileBackup,
 } from '../data/backup'
-import { simpanPengaturan, type Pengaturan as JenisPengaturan } from '../data/db'
+import { simpanPengaturan, type BahasaSitasi } from '../data/db'
 import { formatAngka, formatWaktu } from '../format'
 import { usePasang, usePengaturan } from '../kait'
-import { Pesan, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, Pesan, type Kabar } from '../komponen'
 import AturKategori from './AturKategori'
 
 declare const __TANGGAL_VERSI__: string
@@ -25,6 +25,7 @@ export default function Pengaturan() {
         <IsianAngka kunci="targetProtein" label="Target protein harian" akhiran="gram" />
       </section>
       <AturKategori />
+      <BahasaSitasiApa />
       <Backup />
       <Pasang />
       <p className="redup versi">Versi aplikasi: {formatWaktu(new Date(__TANGGAL_VERSI__))}</p>
@@ -32,7 +33,7 @@ export default function Pengaturan() {
   )
 }
 
-function IsianAngka(p: { kunci: JenisPengaturan['kunci']; label: string; awalan?: string; akhiran?: string }) {
+function IsianAngka(p: { kunci: 'budgetBulanan' | 'targetProtein'; label: string; awalan?: string; akhiran?: string }) {
   const tersimpan = usePengaturan(p.kunci)
   const [draf, setDraf] = useState<string | null>(null)
   const [kabar, setKabar] = useState<Kabar>(null)
@@ -76,6 +77,44 @@ function IsianAngka(p: { kunci: JenisPengaturan['kunci']; label: string; awalan?
       </div>
       <Pesan kabar={kabar} />
     </form>
+  )
+}
+
+const BAHASA: { id: BahasaSitasi; nama: string }[] = [
+  { id: 'inggris', nama: 'Inggris' },
+  { id: 'indonesia', nama: 'Indonesia' },
+]
+
+function BahasaSitasiApa() {
+  const tersimpan = usePengaturan('bahasaSitasi')
+  const [kabar, setKabar] = useState<Kabar>(null)
+  const dipilih = tersimpan ?? 'inggris'
+  return (
+    <section className="kartu">
+      <h2 id="label-bahasa">Bahasa sitasi</h2>
+      <div className="segmen" role="group" aria-labelledby="label-bahasa">
+        {BAHASA.map((b) => (
+          <button
+            key={b.id}
+            aria-pressed={tersimpan !== undefined && dipilih === b.id}
+            onClick={() =>
+              simpanPengaturan('bahasaSitasi', b.id).then(
+                () => setKabar(null),
+                () => setKabar(GAGAL_SIMPAN),
+              )
+            }
+          >
+            {b.nama}
+          </button>
+        ))}
+      </div>
+      <p className="redup">
+        {dipilih === 'inggris'
+          ? 'Contoh: (Contoh & Karangan, n.d.) dan (Contoh et al., 2024).'
+          : 'Contoh: (Contoh dan Karangan, t.t.) dan (Contoh dkk., 2024).'}
+      </p>
+      <Pesan kabar={kabar} />
+    </section>
   )
 }
 

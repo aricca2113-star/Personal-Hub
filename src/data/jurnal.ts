@@ -1,4 +1,6 @@
-import { bukaDb, kabariPerubahan, type Jurnal } from './db'
+import { bukaDb, kabariPerubahan, type Jurnal, type Suasana } from './db'
+
+export const NAMA_SUASANA: Record<Suasana, string> = { 1: 'Buruk', 2: 'Kurang', 3: 'Baik', 4: 'Hebat' }
 
 /** Catatan yang dikosongkan seluruhnya dihapus dari hari itu. Drafnya ikut dihapus. */
 export async function simpanJurnal(j: Jurnal) {

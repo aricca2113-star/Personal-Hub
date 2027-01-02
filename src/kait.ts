@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { bacaPengaturan, bukaDb, dengarkanPerubahan, type Pengaturan } from './data/db'
+import { isoTanggal } from './format'
 
 /** Membaca ulang setiap kali data berubah. `undefined` = masih dibaca, `null` = gagal dibaca. */
 function useData<T>(baca: () => Promise<T>, kunci: string) {
@@ -36,6 +37,26 @@ export const useTransaksi = (bulan = '') =>
 
 export const useKategori = () =>
   useData(async () => (await (await bukaDb()).getAll('kategori')).sort((a, b) => a.urutan - b.urutan), '')
+
+export const useTarget = () => useData(async () => (await bukaDb()).getAll('target'), '')
+export const useKebiasaan = () => useData(async () => (await bukaDb()).getAll('kebiasaan'), '')
+/** Semua catatan jurnal, urut dari yang terlama. */
+export const useJurnal = () => useData(async () => (await bukaDb()).getAll('jurnal'), '')
+
+/** Ikut berganti saat lewat tengah malam atau saat aplikasi dibuka lagi. */
+export function useHariIni() {
+  const [hari, setHari] = useState(() => new Date())
+  useEffect(() => {
+    const segarkan = () => setHari((lama) => (isoTanggal(lama) === isoTanggal(new Date()) ? lama : new Date()))
+    const jam = setInterval(segarkan, 30_000)
+    document.addEventListener('visibilitychange', segarkan)
+    return () => {
+      clearInterval(jam)
+      document.removeEventListener('visibilitychange', segarkan)
+    }
+  }, [])
+  return hari
+}
 
 /** Halaman aktif diambil dari alamat (#/keuangan), jadi tombol Kembali di Android berfungsi. */
 export function useAlamat() {

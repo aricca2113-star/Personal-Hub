@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react'
 import { BookOpen, CalendarCheck, Settings, Wallet } from 'lucide-react'
 import { ringkas } from '../data/keuangan'
-import { formatTanggal, isoBulan } from '../format'
-import { usePengaturan, useTransaksi } from '../kait'
-import { SisaBudget } from '../komponen'
-
-function useHariIni() {
-  const [hari, setHari] = useState(() => new Date())
-  useEffect(() => {
-    const segarkan = () => document.visibilityState === 'visible' && setHari(new Date())
-    document.addEventListener('visibilitychange', segarkan)
-    return () => document.removeEventListener('visibilitychange', segarkan)
-  }, [])
-  return hari
-}
+import { berlaku } from '../data/target'
+import { formatTanggal, isoBulan, isoTanggal } from '../format'
+import { useHariIni, useKebiasaan, usePengaturan, useTransaksi } from '../kait'
+import { GagalBaca, SisaBudget } from '../komponen'
+import { CentangKebiasaan } from './Target'
 
 export default function Beranda() {
   const hari = useHariIni()
@@ -40,7 +31,7 @@ export default function Beranda() {
           <Wallet size={22} aria-hidden />
           Catat pengeluaran
         </a>
-        <a href="#/jurnal">
+        <a href={`#/tulis/${isoTanggal(hari)}`}>
           <BookOpen size={22} aria-hidden />
           Tulis jurnal
         </a>
@@ -51,10 +42,7 @@ export default function Beranda() {
       </div>
 
       <div className="dua-kolom">
-        <section className="kartu">
-          <h2>Kebiasaan hari ini</h2>
-          <p className="redup">Hadir di Tahap 3.</p>
-        </section>
+        <KebiasaanHariIni hariIni={isoTanggal(hari)} />
         <section className="kartu">
           <h2>Latihan dan protein</h2>
           {protein && <p>Target protein {protein} gram per hari</p>}
@@ -62,5 +50,38 @@ export default function Beranda() {
         </section>
       </div>
     </>
+  )
+}
+
+function KebiasaanHariIni({ hariIni }: { hariIni: string }) {
+  const semua = useKebiasaan()
+  const isi = semua?.filter((k) => berlaku(k, hariIni)) ?? []
+  return (
+    <section className="kartu">
+      <div className="kemajuan">
+        <h2>Kebiasaan hari ini</h2>
+        {isi.length > 0 && (
+          <span className="redup">
+            {isi.filter((k) => k.centang.includes(hariIni)).length} dari {isi.length}
+          </span>
+        )}
+      </div>
+      {semua === null && <GagalBaca />}
+      {semua?.length === 0 && (
+        <p>
+          Belum ada kebiasaan. <a href="#/kebiasaan-baru">Tambah kebiasaan</a>
+        </p>
+      )}
+      {semua && semua.length > 0 && !isi.length && <p className="redup">Tidak ada yang berlaku hari ini.</p>}
+      {isi.length > 0 && (
+        <ul className="centang-daftar">
+          {isi.map((k) => (
+            <li key={k.id}>
+              <CentangKebiasaan k={k} hariIni={hariIni} teks={k.nama} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

@@ -42,18 +42,69 @@ export interface Aturan {
   kategori: string | null
 }
 
+export interface Tahap {
+  id: string
+  nama: string
+  selesai: boolean
+}
+
+/** Isian kedua jenis selalu disimpan, supaya mengganti jenis tidak menghapus kemajuan. */
+export interface Target {
+  id: string
+  judul: string
+  /** Format 2026-12-31. */
+  tenggat?: string
+  catatan: string
+  jenis: 'tahap' | 'angka'
+  tahap: Tahap[]
+  kini: number
+  sasaran: number
+  satuan: string
+  /** Besarnya sekali ketuk tombol tambah cepat. */
+  langkah: number
+}
+
+/** Hari berlaku sejak tanggal tertentu. 0 = Minggu, 6 = Sabtu. */
+export interface Jadwal {
+  sejak: string
+  hari: number[]
+}
+
+export interface Kebiasaan {
+  id: string
+  nama: string
+  /** Riwayat hari berlaku, urut dari yang terlama, supaya perubahan jadwal tidak mengubah hitungan lama. */
+  jadwal: Jadwal[]
+  /** Target terkait. */
+  target?: string
+  /** Tanggal-tanggal yang sudah dicentang. */
+  centang: string[]
+}
+
+export type Suasana = 1 | 2 | 3 | 4
+
+export interface Jurnal {
+  /** Format 2026-12-31; satu catatan per hari. */
+  tanggal: string
+  teks: string
+  suasana: Suasana | null
+}
+
 interface Skema extends DBSchema {
   pengaturan: { key: string; value: Pengaturan }
   transaksi: { key: string; value: Transaksi; indexes: { tanggal: string } }
   kategori: { key: string; value: Kategori }
   aturan: { key: string; value: Aturan }
+  target: { key: string; value: Target }
+  kebiasaan: { key: string; value: Kebiasaan }
+  jurnal: { key: string; value: Jurnal }
 }
 
 export const NAMA_DB = 'personal-hub'
 
 // Naikkan angka ini setiap kali menambah tempat penyimpanan baru, lalu tambahkan
 // langkahnya di `upgrade`. Jangan mengubah langkah lama: data pemilik bergantung padanya.
-export const VERSI_DATA = 2
+export const VERSI_DATA = 3
 
 let koneksi: Promise<IDBPDatabase<Skema>> | undefined
 
@@ -66,6 +117,11 @@ export function bukaDb() {
         db.createObjectStore('kategori', { keyPath: 'id' })
         db.createObjectStore('aturan', { keyPath: 'id' })
         await isiAwalKeuangan((n) => tx.objectStore(n))
+      }
+      if (versiLama < 3) {
+        db.createObjectStore('target', { keyPath: 'id' })
+        db.createObjectStore('kebiasaan', { keyPath: 'id' })
+        db.createObjectStore('jurnal', { keyPath: 'tanggal' })
       }
     },
     // Tab lain memakai versi lebih baru: lepaskan koneksi supaya pembaruan data tidak macet.

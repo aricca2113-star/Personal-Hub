@@ -12,7 +12,7 @@ Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: semua 8 bu
 - Terbit otomatis ke GitHub Pages setiap ada perubahan di `main`.
 
 ### Tahap 2: Keuangan (1 Januari 2027)
-Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: daftar cek lolos.
 
 - Upload laporan bulanan Bank Jago (PDF, boleh berkata sandi): dibaca di perangkat, ada pratinjau sebelum disimpan, dan jumlahnya dicocokkan dengan ringkasan di file.
 - Transaksi dikenali lewat nomor dari bank, jadi file yang sama atau tumpang tindih tidak menggandakan data.
@@ -22,6 +22,15 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop. M
 - Halaman Keuangan: pilihan bulan, sisa budget, garis per kategori, tren 6 bulan, dan daftar transaksi.
 - Beranda: sisa budget bulan ini dan tombol catat pengeluaran.
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 tetap bisa dipulihkan.
+
+### Tahap 3: Target, kebiasaan, dan jurnal (2 Januari 2027)
+Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 2. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+
+- Target: kartu dengan garis kemajuan dan persentase, dari daftar tahap yang dicentang atau dari angka dengan tombol tambah cepat.
+- Kebiasaan: setiap hari atau hari tertentu, target terkait, centang harian, hitungan hari beruntun, dan ringkasan 7 hari terakhir.
+- Jurnal: satu catatan per hari dengan 4 tingkat suasana hati, pencarian, dan kalender per bulan.
+- Beranda: kebiasaan hari ini bisa dicentang langsung, dan tombol Tulis jurnal membuka catatan hari ini.
+- Backup dan restore mencakup semuanya. Backup dari Tahap 1 dan 2 tetap bisa dipulihkan.
 
 ## Keputusan
 - Restore mengganti semua data, tidak menggabungkan.
@@ -33,8 +42,16 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop. M
 - Pindah dana dan Lainnya bisa diganti namanya tetapi tidak bisa dihapus. Menghapus kategori lain memindahkan isinya ke Lainnya.
 - Tabungan dan investasi ikut dihitung dalam total keluar; hanya Pindah dana yang dikecualikan.
 - Kata kunci bawaan ada di `src/data/kategori.ts` dan sengaja umum. Koreksi pemilik hanya tersimpan di perangkat.
+- Keputusan pemilik: isi saldo dompet digital tetap Pindah dana.
+- Keputusan pemilik: Tabungan dan investasi tetap dihitung dalam total pengeluaran.
+- Centang kebiasaan hanya untuk hari ini. Hari ini yang belum dicentang belum memutus hitungan beruntun.
+- Hari berlaku yang diubah mulai dihitung hari itu; hari-hari sebelumnya tetap memakai hari berlaku yang lama.
+- Mengganti jenis kemajuan target tidak menghapus isi jenis sebelumnya. Menghapus target tidak menghapus kebiasaan yang terkait.
+- Jurnal tidak bisa diisi untuk tanggal yang belum tiba. Catatan yang dikosongkan seluruhnya dihapus dari tanggal itu.
+- Tulisan jurnal yang belum disimpan tetap ada saat pindah halaman, tetapi hilang kalau aplikasi ditutup total.
 
 ## Masalah terbuka
+- Kebiasaan yang lupa dicentang kemarin tidak bisa disusulkan. Menunggu keputusan pemilik.
 - Belanja memakai saldo dompet digital atau bank lain tidak terlihat di laporan Jago, kecuali dicatat manual.
 - Pembaca mutasi dibuat dari satu contoh laporan. Kantong bersama dan mata uang asing belum pernah diuji.
 - Laporan berkata sandi baru diuji dengan file tiruan.
@@ -42,4 +59,4 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop. M
 - `npm audit` mencatat 4 peringatan sedang pada alat perakit (`workbox-build`). Tidak ikut ke aplikasi; perbarui saat versi baru tersedia.
 
 ## Berikutnya
-Tahap 3: Target, kebiasaan, dan jurnal. Perlu dari pemilik: 3-5 target tahun ini dan kebiasaan pendukungnya.
+Tahap 4: Olahraga. Perlu dari pemilik: jadwal mingguan latihan, target protein harian, dan keputusan daftar latihan awal (diisi sendiri atau memakai contoh program).

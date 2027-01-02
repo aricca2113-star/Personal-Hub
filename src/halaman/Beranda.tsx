@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, CalendarCheck, Settings, Wallet } from 'lucide-react'
-import { formatRupiah, formatTanggal } from '../format'
-import { usePengaturan } from '../kait'
+import { ringkas } from '../data/keuangan'
+import { formatTanggal, isoBulan } from '../format'
+import { usePengaturan, useTransaksi } from '../kait'
+import { SisaBudget } from '../komponen'
 
 function useHariIni() {
   const [hari, setHari] = useState(() => new Date())
@@ -16,6 +18,7 @@ function useHariIni() {
 export default function Beranda() {
   const hari = useHariIni()
   const budget = usePengaturan('budgetBulanan')
+  const transaksi = useTransaksi(isoBulan(hari))
   const protein = usePengaturan('targetProtein')
 
   return (
@@ -28,23 +31,12 @@ export default function Beranda() {
       </header>
 
       <section className="kartu utama">
-        <h2>Budget bulan ini</h2>
-        {budget ? (
-          <>
-            <p className="angka-besar">{formatRupiah(budget)}</p>
-            <p className="redup">Sisa budget mulai dihitung di Tahap 2, saat pengeluaran bisa dicatat.</p>
-          </>
-        ) : (
-          budget === null && (
-            <p>
-              Belum diisi. <a href="#/pengaturan">Isi budget di Pengaturan</a>
-            </p>
-          )
-        )}
+        <h2>Sisa budget bulan ini</h2>
+        {transaksi && budget !== undefined && <SisaBudget keluar={ringkas(transaksi).keluar} budget={budget} />}
       </section>
 
       <div className="aksi-cepat">
-        <a href="#/keuangan">
+        <a href="#/catat">
           <Wallet size={22} aria-hidden />
           Catat pengeluaran
         </a>

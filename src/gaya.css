@@ -40,7 +40,9 @@ body {
 h1,
 h2,
 p,
-ul {
+ul,
+dl,
+dd {
   margin: 0;
 }
 h1 {
@@ -56,7 +58,8 @@ a {
   color: var(--aksen);
 }
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -94,7 +97,9 @@ main {
   place-items: center;
   width: 48px;
   height: 48px;
+  border: 0;
   border-radius: 50%;
+  background: none;
   color: var(--teks);
 }
 .kepala > .tombol-ikon:first-child {
@@ -271,6 +276,7 @@ main {
   background: var(--aksen);
   color: var(--di-aksen);
   font-weight: 600;
+  text-decoration: none;
 }
 .tombol.kedua {
   background: none;
@@ -331,6 +337,317 @@ main {
   font-weight: 600;
 }
 
+/* Keuangan */
+.teks-bahaya {
+  color: var(--bahaya);
+}
+.kecil {
+  font-size: 0.875rem;
+}
+.garis {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--garis);
+  overflow: hidden;
+}
+.garis > div {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--aksen);
+}
+.garis.tipis {
+  height: 4px;
+}
+.garis.lewat > div {
+  background: var(--bahaya);
+}
+select {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--redup);
+  border-radius: 10px;
+  background: var(--kartu);
+}
+.daftar .kotak span {
+  flex: none;
+}
+.dua-tombol {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: stretch;
+  gap: 8px;
+  max-width: 440px;
+}
+.dua-tombol .tombol {
+  padding: 4px 10px;
+  line-height: 1.2;
+}
+.pilih-bulan {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 440px;
+}
+.pilih-bulan select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.per-kategori,
+.daftar ul {
+  list-style: none;
+  padding: 0;
+}
+.per-kategori button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.per-kategori .garis,
+.per-kategori small {
+  grid-column: 1 / -1;
+}
+.per-kategori strong,
+.nominal,
+.rincian dd {
+  font-variant-numeric: tabular-nums;
+}
+.per-kategori small {
+  font-size: 0.875rem;
+}
+
+.tren {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+.batang-batang,
+.sumbu {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.batang-batang {
+  position: relative;
+  height: 160px;
+  border-bottom: 1px solid var(--redup);
+}
+.batang-batang button {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.batang {
+  width: min(100%, 24px);
+  flex: none;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--aksen) 45%, var(--kartu));
+}
+[aria-pressed='true'] > .batang {
+  background: var(--aksen);
+}
+.nilai-batang {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.garis-budget {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--redup);
+}
+.sumbu {
+  font-size: 0.75rem;
+  color: var(--redup);
+  text-align: center;
+}
+.sumbu .terpilih {
+  color: var(--teks);
+  font-weight: 700;
+}
+
+.kepala-daftar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--garis);
+}
+.kepala-daftar select {
+  min-width: 0;
+  max-width: 60%;
+}
+.kartu.daftar {
+  padding: 0;
+  gap: 0;
+}
+.kosong {
+  padding: 16px;
+}
+.daftar .hari {
+  padding: 6px 16px;
+  background: var(--latar);
+  font-size: 0.875rem;
+  color: var(--redup);
+}
+.transaksi,
+.baris-kategori {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.baris-kategori {
+  align-items: center;
+}
+li.transaksi {
+  flex-wrap: wrap;
+}
+.daftar .tanggal-transaksi {
+  flex-basis: 100%;
+  margin-bottom: -8px;
+  font-size: 0.875rem;
+  color: var(--redup);
+}
+.isi-transaksi {
+  min-width: 0;
+}
+.nama-transaksi {
+  display: block;
+  font-weight: 600;
+}
+.daftar .nominal {
+  flex: none;
+  font-weight: 600;
+}
+.label {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--aksen-muda);
+  font-size: 0.875rem;
+}
+.transaksi:focus-visible,
+.baris-kategori:focus-visible {
+  outline-offset: -2px;
+}
+
+.formulir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.formulir .isian {
+  margin: 0;
+}
+.form-kategori {
+  padding: 4px 16px 16px;
+}
+.kotak.besar {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.kotak.besar input {
+  height: 64px;
+}
+.pilihan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pilihan legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.pilihan label,
+.pilihan button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--redup);
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+.pilihan label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pilihan label:has(:checked),
+.pilihan [aria-pressed='true'] {
+  border-color: var(--aksen);
+  background: var(--aksen);
+  color: var(--di-aksen);
+  font-weight: 600;
+}
+.pilihan label:has(:focus-visible) {
+  outline: 2px solid var(--aksen);
+  outline-offset: 2px;
+}
+.rincian {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+}
+.rincian dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+dialog {
+  width: min(100%, 520px);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--kartu);
+  color: var(--teks);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+.isi-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.isi-dialog > .kepala h2 {
+  flex: 1;
+}
+
 /* Laptop */
 @media (min-width: 900px) {
   .kerangka {
@@ -382,5 +699,9 @@ main {
   }
   .kabar {
     inset: auto 24px 24px auto;
+  }
+  dialog {
+    margin: auto;
+    border-radius: 18px;
   }
 }

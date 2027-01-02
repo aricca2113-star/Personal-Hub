@@ -11,10 +11,10 @@ import {
 import { simpanPengaturan, type Pengaturan as JenisPengaturan } from '../data/db'
 import { formatAngka, formatWaktu } from '../format'
 import { usePasang, usePengaturan } from '../kait'
+import { Pesan, type Kabar } from '../komponen'
+import AturKategori from './AturKategori'
 
 declare const __TANGGAL_VERSI__: string
-
-type Kabar = { jenis: 'sukses' | 'gagal'; teks: string } | null
 
 export default function Pengaturan() {
   return (
@@ -24,6 +24,7 @@ export default function Pengaturan() {
         <IsianAngka kunci="budgetBulanan" label="Budget bulanan" awalan="Rp" />
         <IsianAngka kunci="targetProtein" label="Target protein harian" akhiran="gram" />
       </section>
+      <AturKategori />
       <Backup />
       <Pasang />
       <p className="redup versi">Versi aplikasi: {formatWaktu(new Date(__TANGGAL_VERSI__))}</p>
@@ -211,13 +212,5 @@ function Pasang() {
         </p>
       )}
     </section>
-  )
-}
-
-function Pesan({ kabar }: { kabar: Kabar }) {
-  return (
-    <p className={`pesan ${kabar?.jenis ?? ''}`} role="status">
-      {kabar?.teks}
-    </p>
   )
 }

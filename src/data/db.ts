@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { KATEGORI_BAWAAN } from './kategori'
+import { JADWAL_AWAL, MAKANAN_AWAL, PROGRAM_AWAL } from './olahragaAwal'
 
 export interface Pengaturan {
   kunci: 'budgetBulanan' | 'targetProtein'
@@ -90,6 +91,79 @@ export interface Jurnal {
   suasana: Suasana | null
 }
 
+export type JenisLatihan = 'push' | 'pull' | 'leg'
+export type JenisHari = JenisLatihan | 'off'
+
+export interface Latihan {
+  /** Riwayat dan grafik mengikuti id ini, jadi ganti nama tidak memutusnya. */
+  id: string
+  nama: string
+  set: number
+  repetisi: number
+  /** Dalam kg. `null` = belum diisi atau tanpa beban. */
+  beban: number | null
+}
+
+export interface Program {
+  jenis: JenisLatihan
+  /** Urutan di sini adalah urutan tampil. */
+  latihan: Latihan[]
+}
+
+export interface JadwalLatihan {
+  /** 0 = Minggu, 6 = Sabtu. */
+  hari: number
+  jenis: JenisHari
+}
+
+/** Latihan yang sedang dikerjakan; `repetisi` dan `beban` adalah angka sebenarnya. */
+export interface IsianLatihan extends Latihan {
+  selesai: boolean
+}
+
+export interface HariLatihan {
+  /** Format 2026-12-31. */
+  tanggal: string
+  /** Hanya ada kalau jenis hari ini diganti manual. */
+  jenis?: JenisHari
+  /** Isian yang belum disimpan jadi sesi, supaya tidak hilang kalau aplikasi tertutup di tengah latihan. */
+  berjalan: Partial<Record<JenisLatihan, IsianLatihan[]>>
+}
+
+/** Satu sesi per jenis per hari. */
+export interface Sesi {
+  /** Tanggal dan jenis, misalnya 2026-12-31|push, jadi urut dari yang terlama. */
+  id: string
+  tanggal: string
+  jenis: JenisLatihan
+  latihan: Latihan[]
+}
+
+export interface Makanan {
+  id: string
+  nama: string
+  satuan: string
+  /** Gram per satu satuan. */
+  protein: number
+  /** Angka protein bawaan yang belum diubah pemilik. */
+  perkiraan: boolean
+}
+
+export type WaktuMakan = 'sarapan' | 'siang' | 'malam' | 'tambahan'
+
+/** Nama, satuan, dan protein disalin, supaya mengubah daftar makanan tidak mengubah catatan lama. */
+export interface Makan {
+  id: string
+  tanggal: string
+  waktu: WaktuMakan
+  /** Id di daftar makanan. */
+  makanan: string
+  nama: string
+  satuan: string
+  protein: number
+  porsi: number
+}
+
 interface Skema extends DBSchema {
   pengaturan: { key: string; value: Pengaturan }
   transaksi: { key: string; value: Transaksi; indexes: { tanggal: string } }
@@ -98,13 +172,20 @@ interface Skema extends DBSchema {
   target: { key: string; value: Target }
   kebiasaan: { key: string; value: Kebiasaan }
   jurnal: { key: string; value: Jurnal }
+  drafJurnal: { key: string; value: Jurnal }
+  program: { key: string; value: Program }
+  jadwalLatihan: { key: number; value: JadwalLatihan }
+  hariLatihan: { key: string; value: HariLatihan }
+  sesi: { key: string; value: Sesi }
+  makanan: { key: string; value: Makanan }
+  makan: { key: string; value: Makan; indexes: { tanggal: string } }
 }
 
 export const NAMA_DB = 'personal-hub'
 
 // Naikkan angka ini setiap kali menambah tempat penyimpanan baru, lalu tambahkan
 // langkahnya di `upgrade`. Jangan mengubah langkah lama: data pemilik bergantung padanya.
-export const VERSI_DATA = 3
+export const VERSI_DATA = 4
 
 let koneksi: Promise<IDBPDatabase<Skema>> | undefined
 
@@ -122,6 +203,16 @@ export function bukaDb() {
         db.createObjectStore('target', { keyPath: 'id' })
         db.createObjectStore('kebiasaan', { keyPath: 'id' })
         db.createObjectStore('jurnal', { keyPath: 'tanggal' })
+      }
+      if (versiLama < 4) {
+        db.createObjectStore('drafJurnal', { keyPath: 'tanggal' })
+        db.createObjectStore('program', { keyPath: 'jenis' })
+        db.createObjectStore('jadwalLatihan', { keyPath: 'hari' })
+        db.createObjectStore('hariLatihan', { keyPath: 'tanggal' })
+        db.createObjectStore('sesi', { keyPath: 'id' })
+        db.createObjectStore('makanan', { keyPath: 'id' })
+        db.createObjectStore('makan', { keyPath: 'id' }).createIndex('tanggal', 'tanggal')
+        await isiAwalOlahraga((n) => tx.objectStore(n))
       }
     },
     // Tab lain memakai versi lebih baru: lepaskan koneksi supaya pembaruan data tidak macet.
@@ -152,6 +243,15 @@ export async function isiAwalKeuangan(tempat: (nama: 'pengaturan' | 'kategori') 
   if (!(await tempat('pengaturan').get('budgetBulanan'))) {
     await tempat('pengaturan').put({ kunci: 'budgetBulanan', nilai: BUDGET_AWAL } as never)
   }
+}
+
+/** Dipakai saat aplikasi naik ke versi data 4, dan saat memulihkan backup yang lebih lama dari itu. */
+export async function isiAwalOlahraga(
+  tempat: (nama: 'program' | 'jadwalLatihan' | 'makanan') => Pick<TempatSimpan, 'put'>,
+) {
+  for (const p of PROGRAM_AWAL) await tempat('program').put(p as never)
+  for (const j of JADWAL_AWAL) await tempat('jadwalLatihan').put(j as never)
+  for (const m of MAKANAN_AWAL) await tempat('makanan').put(m as never)
 }
 
 const pendengar = new Set<() => void>()

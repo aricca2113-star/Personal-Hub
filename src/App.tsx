@@ -11,7 +11,10 @@ import Unggah from './halaman/Unggah'
 import Target from './halaman/Target'
 import { KebiasaanBaru, TargetBaru, UbahKebiasaan, UbahTarget } from './halaman/FormTarget'
 import Jurnal, { TulisJurnal } from './halaman/Jurnal'
-import { Olahraga, Perpustakaan, WeeklyReview } from './halaman/Segera'
+import Olahraga from './halaman/Olahraga'
+import { AturJadwal, AturProgram, RiwayatSesi } from './halaman/AturLatihan'
+import { DaftarMakanan, TambahMakan } from './halaman/Makan'
+import { Perpustakaan, WeeklyReview } from './halaman/Segera'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
@@ -35,6 +38,16 @@ const HALAMAN: Record<string, Halaman> = {
   catat: { judul: 'Catat pengeluaran', Isi: Catat, induk: 'keuangan' },
   unggah: { judul: 'Upload mutasi', Isi: Unggah, induk: 'keuangan' },
   olahraga: { judul: 'Olahraga', Isi: Olahraga },
+  program: { judul: 'Atur latihan', Isi: AturProgram, induk: 'olahraga' },
+  jadwal: { judul: 'Jadwal mingguan', Isi: AturJadwal, induk: 'olahraga' },
+  riwayat: { judul: 'Riwayat latihan', Isi: RiwayatSesi, induk: 'olahraga' },
+  'tambah-makan': {
+    judul: 'Tambah makan',
+    Isi: TambahMakan,
+    induk: 'olahraga',
+    kembali: (tanggal) => `olahraga/makan/${tanggal}`,
+  },
+  makanan: { judul: 'Daftar makanan', Isi: DaftarMakanan, induk: 'olahraga', kembali: () => 'olahraga/makan' },
   target: { judul: 'Target dan kebiasaan', Isi: Target },
   'target-baru': { judul: 'Tambah target', Isi: TargetBaru, induk: 'target' },
   'ubah-target': { judul: 'Ubah target', Isi: UbahTarget, induk: 'target' },

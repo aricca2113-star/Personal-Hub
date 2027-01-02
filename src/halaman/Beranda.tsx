@@ -1,16 +1,19 @@
 import { BookOpen, CalendarCheck, Settings, Wallet } from 'lucide-react'
 import { ringkas } from '../data/keuangan'
+import { totalProtein } from '../data/makan'
+import { idSesi, jenisPada, NAMA_JENIS } from '../data/olahraga'
 import { berlaku } from '../data/target'
 import { formatTanggal, isoBulan, isoTanggal } from '../format'
-import { useHariIni, useKebiasaan, usePengaturan, useTransaksi } from '../kait'
+import { useHariIni, useHariLatihan, useJadwalLatihan, useKebiasaan, useMakan, usePengaturan, useProgram, useSesi, useTransaksi } from '../kait'
 import { GagalBaca, SisaBudget } from '../komponen'
+import { DrafTertinggal } from './Jurnal'
+import { ProteinHari } from './Makan'
 import { CentangKebiasaan } from './Target'
 
 export default function Beranda() {
   const hari = useHariIni()
   const budget = usePengaturan('budgetBulanan')
   const transaksi = useTransaksi(isoBulan(hari))
-  const protein = usePengaturan('targetProtein')
 
   return (
     <>
@@ -20,6 +23,8 @@ export default function Beranda() {
           <Settings size={22} aria-hidden />
         </a>
       </header>
+
+      <DrafTertinggal />
 
       <section className="kartu utama">
         <h2>Sisa budget bulan ini</h2>
@@ -43,13 +48,46 @@ export default function Beranda() {
 
       <div className="dua-kolom">
         <KebiasaanHariIni hariIni={isoTanggal(hari)} />
-        <section className="kartu">
-          <h2>Latihan dan protein</h2>
-          {protein && <p>Target protein {protein} gram per hari</p>}
-          <p className="redup">Hadir di Tahap 4.</p>
-        </section>
+        <OlahragaHariIni hariIni={isoTanggal(hari)} />
       </div>
     </>
+  )
+}
+
+function OlahragaHariIni({ hariIni }: { hariIni: string }) {
+  const program = useProgram()
+  const jadwal = useJadwalLatihan()
+  const hari = useHariLatihan()
+  const sesi = useSesi()
+  const makan = useMakan(hariIni, hariIni)
+  const target = usePengaturan('targetProtein')
+  const gagal = [program, jadwal, hari, sesi, makan].includes(null)
+  const siap = program && jadwal && hari && sesi && makan && target !== undefined
+  if (!siap) return <section className="kartu">{gagal && <GagalBaca />}</section>
+
+  const jenis = jenisPada(hariIni, jadwal, hari.find((h) => h.tanggal === hariIni))
+  const selesai = jenis !== 'off' && sesi.some((s) => s.id === idSesi(hariIni, jenis))
+  const jumlah = program.find((p) => p.jenis === jenis)?.latihan.length ?? 0
+  return (
+    <section className="kartu">
+      <h2>Latihan hari ini</h2>
+      <p>
+        <span className="angka-besar">{NAMA_JENIS[jenis]}</span>{' '}
+        <span className={selesai ? 'aksen' : 'redup'}>
+          {jenis === 'off' ? 'hari istirahat' : selesai ? 'sudah selesai' : `${jumlah} latihan`}
+        </span>
+      </p>
+      {jenis !== 'off' && (
+        <a className={`tombol ${selesai ? 'kedua' : ''}`} href="#/olahraga">
+          {selesai ? 'Lihat latihan' : 'Buka latihan'}
+        </a>
+      )}
+      <h2 className="bagian-kartu">Protein hari ini</h2>
+      <ProteinHari total={totalProtein(makan)} target={target} />
+      <a className="tombol kedua" href="#/olahraga/makan">
+        Catat makan
+      </a>
+    </section>
   )
 }
 

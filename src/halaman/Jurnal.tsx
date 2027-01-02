@@ -11,10 +11,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Jurnal as JenisJurnal, Suasana } from '../data/db'
-import { cariJurnal, cuplikan, kotakKalender, simpanJurnal } from '../data/jurnal'
+import { buangDraf, cariJurnal, cuplikan, kotakKalender, simpanDraf, simpanJurnal } from '../data/jurnal'
 import { dariIso, formatAngka, formatBulan, formatTanggal, geserBulan, isoTanggal } from '../format'
-import { useAlamat, useHariIni, useJurnal } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, Pesan, type Kabar } from '../komponen'
+import { useAlamat, useDrafJurnal, useHariIni, useJurnal } from '../kait'
+import { GAGAL_SIMPAN, GagalBaca, Pesan, TombolHapus, type Kabar } from '../komponen'
 import { namaHari, URUTAN_HARI } from './Target'
 
 const SUASANA: { nilai: Suasana; nama: string; Ikon: LucideIcon }[] = [
@@ -45,6 +45,7 @@ export default function Jurnal() {
         <NotebookPen size={20} aria-hidden />
         {semua.some((j) => j.tanggal === hariIni) ? 'Ubah catatan hari ini' : 'Tulis catatan hari ini'}
       </a>
+      <DrafTertinggal />
       <div className="kotak cari">
         <Search size={20} aria-hidden className="redup" />
         <input
@@ -67,6 +68,26 @@ export default function Jurnal() {
         <Kalender bulan={bulan} hariIni={hariIni} semua={semua} />
       )}
     </>
+  )
+}
+
+/** Jalan kembali ke tulisan yang belum disimpan, termasuk dari hari-hari sebelumnya. */
+export function DrafTertinggal() {
+  const draf = useDrafJurnal()
+  if (!draf?.length) return null
+  return (
+    <section className="kartu">
+      <h2>Jurnal belum disimpan</h2>
+      <ul className="tautan-draf">
+        {draf.map((d) => (
+          <li key={d.tanggal}>
+            <a className="tombol kedua" href={`#/tulis/${d.tanggal}`}>
+              Lanjutkan {formatTanggal(dariIso(d.tanggal))}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -164,37 +185,25 @@ export function TulisJurnal() {
   const sah = /^\d{4}-\d{2}-\d{2}$/.test(diminta) && !Number.isNaN(dariIso(diminta).getTime()) && diminta <= hariIni
   const tanggal = sah ? diminta : hariIni
   const semua = useJurnal()
-  if (semua === null) return <GagalBaca />
-  if (!semua) return null
-  return <FormJurnal key={tanggal} tanggal={tanggal} awal={semua.find((j) => j.tanggal === tanggal)} />
+  const draf = useDrafJurnal()
+  if (semua === null || draf === null) return <GagalBaca />
+  if (!semua || !draf) return null
+  const cari = (isi: JenisJurnal[]) => isi.find((j) => j.tanggal === tanggal)
+  return <FormJurnal key={tanggal} tanggal={tanggal} awal={cari(semua)} drafAwal={cari(draf)} />
 }
 
 type Isi = Pick<JenisJurnal, 'teks' | 'suasana'>
 
-function bacaDraf(kunci: string): Isi | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(kunci) ?? 'null')
-  } catch {
-    return null
-  }
-}
-
-function FormJurnal({ tanggal, awal }: { tanggal: string; awal?: JenisJurnal }) {
-  // Tulisan yang belum disimpan tidak hilang saat pindah halaman atau aplikasi dimuat ulang.
-  const kunciDraf = `personal-hub:draf-jurnal:${tanggal}`
-  const [draf, setDraf] = useState(() => bacaDraf(kunciDraf))
+function FormJurnal({ tanggal, awal, drafAwal }: { tanggal: string; awal?: JenisJurnal; drafAwal?: JenisJurnal }) {
+  const [draf, setDraf] = useState<Isi | null>(drafAwal ?? null)
   const [kabar, setKabar] = useState<Kabar>(null)
   const isi: Isi = draf ?? { teks: awal?.teks ?? '', suasana: awal?.suasana ?? null }
 
   function ubah(baru: Partial<Isi>) {
     const gabung = { ...isi, ...baru }
-    setDraf(gabung)
+    setDraf(gabung.teks === (awal?.teks ?? '') && gabung.suasana === (awal?.suasana ?? null) ? null : gabung)
     setKabar(null)
-    try {
-      sessionStorage.setItem(kunciDraf, JSON.stringify(gabung))
-    } catch {
-      // penyimpanan sementara tidak tersedia; tulisan tetap ada selama halaman terbuka
-    }
+    simpanDraf({ tanggal, teks: gabung.teks, suasana: gabung.suasana }).catch(() => setKabar(GAGAL_SIMPAN))
   }
 
   async function simpan(e: FormEvent) {
@@ -204,8 +213,7 @@ function FormJurnal({ tanggal, awal }: { tanggal: string; awal?: JenisJurnal }) 
       return setKabar({ jenis: 'gagal', teks: 'Pilih suasana hati atau tulis catatannya dulu.' })
     }
     try {
-      await simpanJurnal({ tanggal, ...isi })
-      sessionStorage.removeItem(kunciDraf)
+      await simpanJurnal({ tanggal, teks: isi.teks, suasana: isi.suasana })
       setDraf(null)
       setKabar({ jenis: 'sukses', teks: kosong ? 'Catatan dihapus dari tanggal ini.' : 'Tersimpan.' })
     } catch {
@@ -245,9 +253,24 @@ function FormJurnal({ tanggal, awal }: { tanggal: string; awal?: JenisJurnal }) 
             ))}
           </div>
         </div>
-        {draf && !kabar && <p className="redup">Belum disimpan.</p>}
+        {draf && !kabar && <p className="redup">Belum disimpan. Tulisan ini aman sebagai draf.</p>}
         <Pesan kabar={kabar} />
         <button className="tombol">Simpan</button>
+        {draf && (
+          <TombolHapus
+            teks="Buang draf"
+            akibat={awal ? 'Isinya kembali ke catatan yang terakhir disimpan.' : 'Tulisan ini akan hilang.'}
+            hapus={() =>
+              buangDraf(tanggal).then(
+                () => {
+                  setDraf(null)
+                  setKabar(null)
+                },
+                () => setKabar(GAGAL_SIMPAN),
+              )
+            }
+          />
+        )}
       </form>
     </section>
   )

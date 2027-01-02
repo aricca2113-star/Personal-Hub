@@ -43,6 +43,22 @@ export const useKebiasaan = () => useData(async () => (await bukaDb()).getAll('k
 /** Semua catatan jurnal, urut dari yang terlama. */
 export const useJurnal = () => useData(async () => (await bukaDb()).getAll('jurnal'), '')
 
+/** Tulisan jurnal yang belum disimpan, urut dari yang terlama. */
+export const useDrafJurnal = () => useData(async () => (await bukaDb()).getAll('drafJurnal'), '')
+
+export const useProgram = () => useData(async () => (await bukaDb()).getAll('program'), '')
+export const useJadwalLatihan = () => useData(async () => (await bukaDb()).getAll('jadwalLatihan'), '')
+export const useHariLatihan = () => useData(async () => (await bukaDb()).getAll('hariLatihan'), '')
+/** Semua sesi latihan, urut dari yang terlama. */
+export const useSesi = () => useData(async () => (await bukaDb()).getAll('sesi'), '')
+export const useMakanan = () => useData(async () => (await bukaDb()).getAll('makanan'), '')
+/** Catatan makan di rentang tanggal ini, kedua ujungnya ikut. Urut dari yang pertama dicatat. */
+export const useMakan = (dari: string, sampai: string) =>
+  useData(
+    async () => (await bukaDb()).getAllFromIndex('makan', 'tanggal', IDBKeyRange.bound(dari, sampai)),
+    `${dari}|${sampai}`,
+  )
+
 /** Ikut berganti saat lewat tengah malam atau saat aplikasi dibuka lagi. */
 export function useHariIni() {
   const [hari, setHari] = useState(() => new Date())

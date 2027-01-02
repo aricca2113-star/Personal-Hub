@@ -1,11 +1,19 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import { isoTanggal } from '../format'
 import { KATEGORI_BAWAAN } from './kategori'
+import { catatanRiwayat } from './kemajuan'
 import { JADWAL_AWAL, MAKANAN_AWAL, PROGRAM_AWAL } from './olahragaAwal'
 
-export interface Pengaturan {
-  kunci: 'budgetBulanan' | 'targetProtein'
-  nilai: number
+export type BahasaSitasi = 'inggris' | 'indonesia'
+
+interface NilaiPengaturan {
+  budgetBulanan: number
+  targetProtein: number
+  /** Belum diisi = Inggris. */
+  bahasaSitasi: BahasaSitasi
 }
+export type KunciPengaturan = keyof NilaiPengaturan
+export type Pengaturan = { [K in KunciPengaturan]: { kunci: K; nilai: NilaiPengaturan[K] } }[KunciPengaturan]
 
 export interface Transaksi {
   /** Nomor transaksi dari bank, supaya file yang di-upload ulang tidak menggandakan data. */
@@ -63,6 +71,24 @@ export interface Target {
   satuan: string
   /** Besarnya sekali ketuk tombol tambah cepat. */
   langkah: number
+}
+
+export interface KeadaanTarget {
+  jenis: Target['jenis']
+  /** Angka saat itu, atau jumlah tahap yang selesai. */
+  nilai: number
+  total: number
+}
+
+/** Kemajuan satu target pada satu hari; hanya ada di hari kemajuannya berubah atau mulai dicatat. */
+export interface RiwayatTarget {
+  /** Tanggal dan id target, jadi urut dari yang terlama. */
+  id: string
+  tanggal: string
+  target: string
+  /** Sebelum perubahan pertama di hari itu. */
+  awal: KeadaanTarget
+  akhir: KeadaanTarget
 }
 
 /** Hari berlaku sejak tanggal tertentu. 0 = Minggu, 6 = Sabtu. */
@@ -201,6 +227,18 @@ export interface Bahan {
   selesaiDibaca?: string
 }
 
+/** Refleksi weekly review, satu per minggu. */
+export interface Refleksi {
+  /** Tanggal hari Senin di minggu itu. */
+  minggu: string
+  /** Yang berjalan baik. */
+  baik: string
+  /** Yang mau diubah. */
+  ubah: string
+  /** Fokus minggu depan. */
+  fokus: string
+}
+
 interface Skema extends DBSchema {
   pengaturan: { key: string; value: Pengaturan }
   transaksi: { key: string; value: Transaksi; indexes: { tanggal: string } }
@@ -219,13 +257,16 @@ interface Skema extends DBSchema {
   bahan: { key: string; value: Bahan }
   /** Isian yang belum disimpan; id `baru` untuk bahan yang belum pernah disimpan. */
   drafBahan: { key: string; value: Bahan }
+  riwayatTarget: { key: string; value: RiwayatTarget }
+  refleksi: { key: string; value: Refleksi }
+  drafRefleksi: { key: string; value: Refleksi }
 }
 
 export const NAMA_DB = 'personal-hub'
 
 // Naikkan angka ini setiap kali menambah tempat penyimpanan baru, lalu tambahkan
 // langkahnya di `upgrade`. Jangan mengubah langkah lama: data pemilik bergantung padanya.
-export const VERSI_DATA = 5
+export const VERSI_DATA = 6
 
 let koneksi: Promise<IDBPDatabase<Skema>> | undefined
 
@@ -257,6 +298,16 @@ export function bukaDb() {
       if (versiLama < 5) {
         db.createObjectStore('bahan', { keyPath: 'id' })
         db.createObjectStore('drafBahan', { keyPath: 'id' })
+      }
+      if (versiLama < 6) {
+        db.createObjectStore('riwayatTarget', { keyPath: 'id' })
+        db.createObjectStore('refleksi', { keyPath: 'minggu' })
+        db.createObjectStore('drafRefleksi', { keyPath: 'minggu' })
+        await isiAwalRiwayat(
+          await tx.objectStore('target').getAll(),
+          (r) => tx.objectStore('riwayatTarget').put(r),
+          isoTanggal(new Date()),
+        )
       }
     },
     // Tab lain memakai versi lebih baru: lepaskan koneksi supaya pembaruan data tidak macet.
@@ -298,6 +349,14 @@ export async function isiAwalOlahraga(
   for (const m of MAKANAN_AWAL) await tempat('makanan').put(m as never)
 }
 
+/**
+ * Titik awal riwayat untuk target yang sudah ada. Dipakai saat aplikasi naik ke versi data 6, dan saat
+ * memulihkan backup yang lebih lama dari itu.
+ */
+export async function isiAwalRiwayat(target: Target[], simpan: (r: RiwayatTarget) => Promise<unknown>, tanggal: string) {
+  for (const t of target) await simpan(catatanRiwayat(t, tanggal))
+}
+
 const pendengar = new Set<() => void>()
 
 /** Dipanggil setiap kali data berubah, supaya tampilan ikut diperbarui. */
@@ -312,13 +371,13 @@ export function kabariPerubahan() {
   pendengar.forEach((fn) => fn())
 }
 
-export async function bacaPengaturan(kunci: Pengaturan['kunci']) {
-  return (await (await bukaDb()).get('pengaturan', kunci))?.nilai
+export async function bacaPengaturan<K extends KunciPengaturan>(kunci: K) {
+  return (await (await bukaDb()).get('pengaturan', kunci))?.nilai as NilaiPengaturan[K] | undefined
 }
 
-export async function simpanPengaturan(kunci: Pengaturan['kunci'], nilai: number | undefined) {
+export async function simpanPengaturan<K extends KunciPengaturan>(kunci: K, nilai: NilaiPengaturan[K] | undefined) {
   const db = await bukaDb()
   if (nilai === undefined) await db.delete('pengaturan', kunci)
-  else await db.put('pengaturan', { kunci, nilai })
+  else await db.put('pengaturan', { kunci, nilai } as Pengaturan)
   kabariPerubahan()
 }

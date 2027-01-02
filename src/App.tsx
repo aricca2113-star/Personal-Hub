@@ -17,7 +17,7 @@ import { DaftarMakanan, TambahMakan } from './halaman/Makan'
 import Perpustakaan from './halaman/Perpustakaan'
 import { BahanBaru, UbahBahan } from './halaman/FormBahan'
 import KelolaLabel from './halaman/KelolaLabel'
-import { WeeklyReview } from './halaman/Segera'
+import Review from './halaman/Review'
 
 const MENU: { alamat: string; nama: string; Ikon: LucideIcon }[] = [
   { alamat: '', nama: 'Beranda', Ikon: House },
@@ -85,7 +85,7 @@ const HALAMAN: Record<string, Halaman> = {
     kembali: (id) => `bahan/${id}`,
   },
   label: { judul: 'Kelola label', Isi: KelolaLabel, induk: 'perpustakaan' },
-  review: { judul: 'Weekly review', Isi: WeeklyReview, induk: 'lainnya' },
+  review: { judul: 'Weekly review', Isi: Review, induk: 'lainnya' },
   pengaturan: { judul: 'Pengaturan', Isi: Pengaturan, induk: 'lainnya' },
 }
 

@@ -15,7 +15,7 @@ import {
 } from '../data/pustaka'
 import { daftarPustaka, dataKurang, sitasiTeks, teksHtml, teksPolos, type Potongan } from '../data/sitasi'
 import { formatAngka, formatTanggalPendek, isoTanggal } from '../format'
-import { useAlamat, useBahan, useDrafBahan } from '../kait'
+import { useAlamat, useBahan, useDrafBahan, usePengaturan } from '../kait'
 import { Dialog, GAGAL_SIMPAN, GagalBaca, Pesan, type Kabar } from '../komponen'
 
 export const STATUS: { id: StatusBaca; nama: string; Ikon: LucideIcon }[] = [
@@ -350,11 +350,13 @@ function TeksPanjang({ judul, teks }: { judul: string; teks: string }) {
 
 function Sitasi({ b }: { b: Bahan }) {
   const kurang = dataKurang(b)
+  const bahasa = usePengaturan('bahasaSitasi')
+  if (bahasa === undefined) return null
   return (
     <section className="kartu">
       <h2>Sitasi APA edisi 7</h2>
-      <BarisSitasi nama="Daftar pustaka" isi={daftarPustaka(b)} />
-      <BarisSitasi nama="Dalam teks" isi={sitasiTeks(b)} />
+      <BarisSitasi nama="Daftar pustaka" isi={daftarPustaka(b, bahasa ?? 'inggris')} />
+      <BarisSitasi nama="Dalam teks" isi={sitasiTeks(b, bahasa ?? 'inggris')} />
       {kurang.length > 0 && (
         <p className="sitasi-kurang">
           <strong>Belum diisi:</strong> {kurang.join(', ')}. Sitasi tetap bisa dipakai, tetapi{' '}

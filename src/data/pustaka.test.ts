@@ -186,3 +186,15 @@ test('backup dan restore mencakup bahan dan draf', async () => {
   expect((await buatBackup()).data).toEqual(sebelum.data)
   expect(await semua()).toHaveLength(1)
 })
+
+test('bahasa sitasi Indonesia hanya mengganti &, et al., dan n.d.', () => {
+  const b = (isi: Partial<Bahan>) => bahan({ ...JURNAL, ...isi })
+  expect(teksPolos(daftarPustaka(b({ tahun: '' }), 'indonesia'))).toBe(
+    teksPolos(daftarPustaka(b({ tahun: '' }))).replace('&', 'dan').replace('n.d.', 't.t.'),
+  )
+  expect(teksPolos(daftarPustaka(b({}), 'indonesia'))).toMatch(/^Contoh, B\., dan Wijaya, S\. A\. \(2024\)/)
+  expect(teksPolos(sitasiTeks(b({}), 'indonesia'))).toBe('(Contoh dan Wijaya, 2024)')
+  expect(teksPolos(sitasiTeks(b({ penulis: orang('A Satu', 'B Dua', 'C Tiga'), tahun: '' }), 'indonesia'))).toBe(
+    '(Satu dkk., t.t.)',
+  )
+})

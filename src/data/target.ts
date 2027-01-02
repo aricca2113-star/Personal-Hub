@@ -1,39 +1,46 @@
-import { dariIso, geserHari } from '../format'
+import { dariIso, geserHari, isoTanggal } from '../format'
 import { bukaDb, kabariPerubahan, type Kebiasaan, type Target } from './db'
+import { gabungRiwayat, idRiwayat } from './kemajuan'
+
+export { persentase } from './kemajuan'
 
 // Diawali waktu, jadi urutan simpan sama dengan urutan dibuat.
 export const idBaru = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
-/** 0 sampai 100. Dibulatkan ke bawah, supaya 100% hanya muncul saat benar-benar selesai. */
-export function persentase(t: Target) {
-  const [selesai, total] =
-    t.jenis === 'angka' ? [t.kini, t.sasaran] : [t.tahap.filter((x) => x.selesai).length, t.tahap.length]
-  return total > 0 ? Math.min(100, Math.floor((selesai * 100) / total)) : 0
-}
-
-export async function simpanTarget(t: Target) {
-  await (await bukaDb()).put('target', t)
-  kabariPerubahan()
-}
-
-async function ubahTarget(id: string, ubah: (t: Target) => Target) {
-  const tx = (await bukaDb()).transaction('target', 'readwrite')
-  const t = await tx.store.get(id)
-  if (t) await tx.store.put(ubah(t))
+/** Perubahan kemajuan ikut dicatat di riwayat, untuk weekly review. */
+async function ubahTarget(id: string, ubah: (t?: Target) => Target | undefined, hariIni: string) {
+  const tx = (await bukaDb()).transaction(['target', 'riwayatTarget'], 'readwrite')
+  const lama = await tx.objectStore('target').get(id)
+  const baru = ubah(lama)
+  if (baru) {
+    const riwayat = tx.objectStore('riwayatTarget')
+    const catatan = gabungRiwayat(lama, baru, hariIni, await riwayat.get(idRiwayat(hariIni, id)))
+    if (catatan) riwayat.put(catatan)
+    tx.objectStore('target').put(baru)
+  }
   await tx.done
   kabariPerubahan()
 }
 
-export const centangTahap = (id: string, tahap: string, selesai: boolean) =>
-  ubahTarget(id, (t) => ({ ...t, tahap: t.tahap.map((x) => (x.id === tahap ? { ...x, selesai } : x)) }))
+export const simpanTarget = (t: Target, hariIni = isoTanggal(new Date())) => ubahTarget(t.id, () => t, hariIni)
 
-export const tambahAngka = (id: string, n: number) =>
-  ubahTarget(id, (t) => ({ ...t, kini: Math.max(0, t.kini + n) }))
+export const centangTahap = (id: string, tahap: string, selesai: boolean, hariIni = isoTanggal(new Date())) =>
+  ubahTarget(
+    id,
+    (t) => t && { ...t, tahap: t.tahap.map((x) => (x.id === tahap ? { ...x, selesai } : x)) },
+    hariIni,
+  )
 
-/** Kebiasaan yang terkait tetap ada, hanya kaitannya yang dilepas. */
+export const tambahAngka = (id: string, n: number, hariIni = isoTanggal(new Date())) =>
+  ubahTarget(id, (t) => t && { ...t, kini: Math.max(0, t.kini + n) }, hariIni)
+
+/** Riwayat kemajuannya ikut dihapus. Kebiasaan yang terkait tetap ada, hanya kaitannya yang dilepas. */
 export async function hapusTarget(id: string) {
-  const tx = (await bukaDb()).transaction(['target', 'kebiasaan'], 'readwrite')
+  const tx = (await bukaDb()).transaction(['target', 'kebiasaan', 'riwayatTarget'], 'readwrite')
   tx.objectStore('target').delete(id)
+  for (const r of await tx.objectStore('riwayatTarget').getAll()) {
+    if (r.target === id) tx.objectStore('riwayatTarget').delete(r.id)
+  }
   for (const k of await tx.objectStore('kebiasaan').getAll()) {
     if (k.target === id) tx.objectStore('kebiasaan').put({ ...k, target: undefined })
   }
@@ -99,20 +106,17 @@ export function hitungBeruntun(k: Kebiasaan, hariIni: string) {
 
 export type KeadaanHari = 'selesai' | 'terlewat' | 'menunggu' | 'libur' | 'kosong'
 
-/** Tujuh hari terakhir termasuk hari ini. `kosong` = sebelum kebiasaan dibuat. */
-export function tujuhHari(k: Kebiasaan, hariIni: string): { tanggal: string; keadaan: KeadaanHari }[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const tanggal = geserHari(hariIni, i - 6)
-    const keadaan: KeadaanHari =
-      tanggal < (k.jadwal[0]?.sejak ?? '') && !k.centang.includes(tanggal)
-        ? 'kosong'
-        : !berlaku(k, tanggal)
-          ? 'libur'
-          : k.centang.includes(tanggal)
-            ? 'selesai'
-            : tanggal === hariIni
-              ? 'menunggu'
-              : 'terlewat'
-    return { tanggal, keadaan }
-  })
+/** `kosong` = sebelum kebiasaan dibuat. */
+export function keadaanHari(k: Kebiasaan, tanggal: string, hariIni: string): KeadaanHari {
+  if (tanggal < (k.jadwal[0]?.sejak ?? '') && !k.centang.includes(tanggal)) return 'kosong'
+  if (!berlaku(k, tanggal)) return 'libur'
+  if (k.centang.includes(tanggal)) return 'selesai'
+  return tanggal === hariIni ? 'menunggu' : 'terlewat'
 }
+
+/** Tujuh hari terakhir termasuk hari ini. */
+export const tujuhHari = (k: Kebiasaan, hariIni: string) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const tanggal = geserHari(hariIni, i - 6)
+    return { tanggal, keadaan: keadaanHari(k, tanggal, hariIni) }
+  })

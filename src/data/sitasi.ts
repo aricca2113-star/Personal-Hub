@@ -1,10 +1,16 @@
-import type { Bahan, Penulis } from './db'
+import type { Bahan, BahasaSitasi, Penulis } from './db'
 import { alamatTautan, ISIAN } from './pustaka'
 
 /** Sitasi APA edisi 7. Sebagian teksnya harus miring, jadi hasilnya berupa potongan. */
 export interface Potongan {
   teks: string
   miring?: boolean
+}
+
+/** Hanya kata-kata ini yang mengikuti pilihan bahasa di Pengaturan. */
+const ISTILAH: Record<BahasaSitasi, { dan: string; dkk: string; tanpaTahun: string }> = {
+  inggris: { dan: '&', dkk: 'et al.', tanpaTahun: 'n.d.' },
+  indonesia: { dan: 'dan', dkk: 'dkk.', tanpaTahun: 't.t.' },
 }
 
 const AKHIRAN = /^(jr|sr|ii|iii|iv)\.?$/i
@@ -44,11 +50,11 @@ export function namaPustaka(p: Penulis) {
   return [belakang, inisial(depan), akhiran].filter(Boolean).join(', ')
 }
 
-function gabungPenulis(penulis: Penulis[]) {
+function gabungPenulis(penulis: Penulis[], dan: string) {
   const nama = penulis.map(namaPustaka)
   if (nama.length > 20) return `${nama.slice(0, 19).join(', ')}, . . . ${nama.at(-1)}`
   if (nama.length < 2) return nama.join('')
-  const sambung = nama.length === 2 && penulis[0].lembaga ? ' & ' : ', & '
+  const sambung = nama.length === 2 && penulis[0].lembaga ? ` ${dan} ` : `, ${dan} `
   return nama.slice(0, -1).join(', ') + sambung + nama.at(-1)
 }
 
@@ -117,13 +123,14 @@ function bagianTerbitan(b: Bahan): Potongan[] {
 }
 
 /** Entri daftar pustaka. Data yang kosong dilewati mengikuti aturan APA. */
-export function daftarPustaka(b: Bahan): Potongan[] {
+export function daftarPustaka(b: Bahan, bahasa: BahasaSitasi = 'inggris'): Potongan[] {
+  const { dan, tanpaTahun } = ISTILAH[bahasa]
   const { penulis } = isian(b)
-  const tahun = { teks: `(${b.tahun || 'n.d.'}).` }
+  const tahun = { teks: `(${b.tahun || tanpaTahun}).` }
   const url = alamatTautan(b.sumber)
   const bagian = [
     ...(penulis.length
-      ? [[{ teks: bertitik(gabungPenulis(penulis)) }], [tahun], bagianJudul(b)]
+      ? [[{ teks: bertitik(gabungPenulis(penulis, dan)) }], [tahun], bagianJudul(b)]
       : [bagianJudul(b), [tahun]]),
     bagianTerbitan(b),
     url ? [{ teks: url }] : [],
@@ -144,11 +151,12 @@ function judulSingkat(judul: string) {
 }
 
 /** Sitasi dalam teks, misalnya "(Santoso & Wijaya, 2024)". */
-export function sitasiTeks(b: Bahan): Potongan[] {
+export function sitasiTeks(b: Bahan, bahasa: BahasaSitasi = 'inggris'): Potongan[] {
+  const { dan, dkk, tanpaTahun } = ISTILAH[bahasa]
   const nama = isian(b).penulis.map((p) => uraiNama(p).belakang)
-  const tahun = b.tahun || 'n.d.'
+  const tahun = b.tahun || tanpaTahun
   if (nama.length) {
-    const siapa = nama.length > 2 ? `${nama[0]} et al.` : nama.join(' & ')
+    const siapa = nama.length > 2 ? `${nama[0]} ${dkk}` : nama.join(` ${dan} `)
     return [{ teks: `(${siapa}, ${tahun})` }]
   }
   const judul = judulSingkat(b.judul)

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { Minus, Plus, X } from 'lucide-react'
 import type { Kategori, Transaksi } from './data/db'
 import { LAINNYA } from './data/kategori'
 import { formatAngka, formatRupiah, formatRupiahRinci } from './format'
@@ -128,6 +128,68 @@ export function IsianBilangan(p: PropIsianBilangan & { awalan?: string }) {
 }
 
 export const IsianRupiah = (p: PropIsianBilangan) => <IsianBilangan {...p} awalan="Rp" />
+
+const teksTakar = (n: number | null) => (n === null ? '' : String(n).replace('.', ','))
+const bacaTakar = (teks: string) => (/\d/.test(teks) ? Number(teks.replace(',', '.')) : null)
+
+/** Angka kecil (kg, repetisi, porsi, gram) dengan papan angka dan, kalau ada `langkah`, tombol kurang dan tambah. */
+export function IsianTakar(p: {
+  id?: string
+  nama: string
+  nilai: number | null
+  ubah: (n: number | null) => void
+  desimal?: boolean
+  langkah?: number
+  min?: number
+  satuan?: string
+}) {
+  const { nilai, langkah, min = 0 } = p
+  // Teks yang sedang diketik (misalnya "42,") dipertahankan selama artinya masih sama dengan `nilai`.
+  const [teks, setTeks] = useState(() => teksTakar(nilai))
+  const tampil = bacaTakar(teks) === nilai ? teks : teksTakar(nilai)
+  const pola = p.desimal ? /^\d{0,3}([.,]\d{0,2})?$/ : /^\d{0,3}$/
+  const geser = (arah: number) =>
+    p.ubah(Math.min(999, Math.max(min, Math.round(((nilai ?? 0) + arah * langkah!) * 100) / 100)))
+  return (
+    <div className="takar">
+      {langkah && (
+        <button
+          type="button"
+          className="tombol kedua"
+          aria-label={`Kurangi ${p.nama}`}
+          disabled={nilai === null || nilai <= min}
+          onClick={() => geser(-1)}
+        >
+          <Minus size={24} aria-hidden />
+        </button>
+      )}
+      <div className="kotak">
+        <input
+          id={p.id}
+          aria-label={p.id ? undefined : p.nama}
+          inputMode={p.desimal ? 'decimal' : 'numeric'}
+          autoComplete="off"
+          enterKeyHint="done"
+          placeholder="–"
+          value={tampil}
+          onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          onChange={(e) => {
+            if (!pola.test(e.target.value)) return
+            setTeks(e.target.value)
+            p.ubah(bacaTakar(e.target.value))
+          }}
+        />
+        {p.satuan && <span className="redup">{p.satuan}</span>}
+      </div>
+      {langkah && (
+        <button type="button" className="tombol kedua" aria-label={`Tambah ${p.nama}`} onClick={() => geser(1)}>
+          <Plus size={24} aria-hidden />
+        </button>
+      )}
+    </div>
+  )
+}
 
 export const GAGAL_SIMPAN: Kabar = {
   jenis: 'gagal',

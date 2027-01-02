@@ -178,6 +178,7 @@ const KETERANGAN: Record<KeadaanHari, string> = {
 }
 
 function KartuKebiasaan({ k, hariIni, terkait }: { k: Kebiasaan; hariIni: string; terkait?: string }) {
+  const [kabar, setKabar] = useState<Kabar>(null)
   const minggu = tujuhHari(k, hariIni)
   const berlakuMinggu = minggu.filter((h) => h.keadaan !== 'libur' && h.keadaan !== 'kosong')
   const hari = hariTerakhir(k)
@@ -209,18 +210,31 @@ function KartuKebiasaan({ k, hariIni, terkait }: { k: Kebiasaan; hariIni: string
       </div>
       <ul className="tujuh minggu" aria-label="Tujuh hari terakhir">
         {minggu.map(({ tanggal, keadaan }) => (
-          <li key={tanggal} aria-label={`${formatTanggal(dariIso(tanggal))}: ${KETERANGAN[keadaan]}`}>
+          <li key={tanggal}>
             <span aria-hidden>{namaHari(dariIso(tanggal).getDay())}</span>
-            <span aria-hidden className={`bulatan ${keadaan}`}>
-              {keadaan === 'selesai' ? '✓' : keadaan === 'terlewat' ? '✕' : keadaan === 'libur' ? '–' : ''}
-            </span>
+            <button
+              aria-label={`${formatTanggal(dariIso(tanggal))}: ${KETERANGAN[keadaan]}`}
+              aria-pressed={keadaan === 'selesai'}
+              disabled={keadaan !== 'selesai' && !berlaku(k, tanggal)}
+              onClick={() =>
+                centangKebiasaan(k.id, tanggal, keadaan !== 'selesai').then(
+                  () => setKabar(null),
+                  () => setKabar(GAGAL_SIMPAN),
+                )
+              }
+            >
+              <span aria-hidden className={`bulatan ${keadaan}`}>
+                {keadaan === 'selesai' ? '✓' : keadaan === 'terlewat' ? '✕' : keadaan === 'libur' ? '–' : ''}
+              </span>
+            </button>
           </li>
         ))}
       </ul>
       <p className="redup kecil">
         7 hari terakhir: {berlakuMinggu.filter((h) => h.keadaan === 'selesai').length} dari {berlakuMinggu.length} hari
-        yang berlaku
+        yang berlaku. Lupa mencentang? Ketuk harinya.
       </p>
+      <Pesan kabar={kabar} />
     </section>
   )
 }

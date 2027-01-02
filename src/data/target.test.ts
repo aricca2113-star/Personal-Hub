@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, test } from 'vitest'
 import { bacaFileBackup, buatBackup, pulihkanBackup } from './backup'
 import { bukaDb, type Kebiasaan, type Target } from './db'
-import { cariJurnal, cuplikan, kotakKalender, simpanJurnal } from './jurnal'
+import { buangDraf, cariJurnal, cuplikan, kotakKalender, simpanDraf, simpanJurnal } from './jurnal'
 import {
   centangKebiasaan,
   centangTahap,
@@ -39,7 +39,7 @@ const ambil = async (id: string) => (await (await bukaDb()).get('kebiasaan', id)
 
 beforeEach(async () => {
   const db = await bukaDb()
-  for (const n of ['target', 'kebiasaan', 'jurnal'] as const) await db.clear(n)
+  for (const n of ['target', 'kebiasaan', 'jurnal', 'drafJurnal'] as const) await db.clear(n)
 })
 
 test('persentase dari angka dan dari tahap', () => {
@@ -86,6 +86,37 @@ test('mengubah hari berlaku tidak mengubah penilaian hari-hari sebelumnya', asyn
   await simpanKebiasaan({ nama: 'Jalan sore', hari: SETIAP_HARI }, '2027-01-12', 'k')
   expect((await ambil('k')).jadwal).toHaveLength(2)
   expect((await ambil('k')).centang).toHaveLength(3)
+})
+
+test('centang susulan menyambung hitungan beruntun, juga untuk hari sebelum kebiasaan dibuat', async () => {
+  await simpanKebiasaan({ nama: 'Jalan pagi', hari: SETIAP_HARI }, '2027-01-04', 'k')
+  for (const t of ['2027-01-04', '2027-01-06', '2027-01-07']) await centangKebiasaan('k', t, true)
+  expect(hitungBeruntun(await ambil('k'), '2027-01-07')).toBe(2)
+  await centangKebiasaan('k', '2027-01-05', true)
+  expect(hitungBeruntun(await ambil('k'), '2027-01-07')).toBe(4)
+  await centangKebiasaan('k', '2027-01-03', true)
+  expect(hitungBeruntun(await ambil('k'), '2027-01-07')).toBe(5)
+  expect(tujuhHari(await ambil('k'), '2027-01-07').map((h) => h.keadaan).slice(0, 3)).toEqual(['kosong', 'kosong', 'selesai'])
+  await centangKebiasaan('k', '2027-01-06', false)
+  expect(hitungBeruntun(await ambil('k'), '2027-01-07')).toBe(1)
+})
+
+test('draf jurnal tersimpan, hilang setelah disimpan, dan bisa dibuang', async () => {
+  const draf = async () => (await bukaDb()).getAll('drafJurnal')
+  const j = { tanggal: '2027-01-04', teks: 'Belum selesai ', suasana: null }
+  await simpanDraf(j)
+  expect(await draf()).toEqual([j])
+  await simpanJurnal(j)
+  expect(await draf()).toEqual([])
+  await simpanDraf({ ...j, teks: 'Ditambah' })
+  expect(await draf()).toHaveLength(1)
+  // Dikembalikan persis ke isi tersimpan: bukan draf lagi.
+  await simpanDraf({ ...j, teks: 'Belum selesai' })
+  expect(await draf()).toEqual([])
+  await simpanDraf({ ...j, teks: 'Lain' })
+  await buangDraf(j.tanggal)
+  expect(await draf()).toEqual([])
+  expect((await (await bukaDb()).get('jurnal', j.tanggal))?.teks).toBe('Belum selesai')
 })
 
 test('ringkasan tujuh hari', () => {

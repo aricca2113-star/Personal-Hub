@@ -24,13 +24,27 @@ Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: daftar cek
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 tetap bisa dipulihkan.
 
 ### Tahap 3: Target, kebiasaan, dan jurnal (2 Januari 2027)
-Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 2. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+Selesai dan sudah digabungkan. Pemilik mencobanya di HP Android asli: semua 8 butir daftar cek lolos.
 
 - Target: kartu dengan garis kemajuan dan persentase, dari daftar tahap yang dicentang atau dari angka dengan tombol tambah cepat.
 - Kebiasaan: setiap hari atau hari tertentu, target terkait, centang harian, hitungan hari beruntun, dan ringkasan 7 hari terakhir.
 - Jurnal: satu catatan per hari dengan 4 tingkat suasana hati, pencarian, dan kalender per bulan.
 - Beranda: kebiasaan hari ini bisa dicentang langsung, dan tombol Tulis jurnal membuka catatan hari ini.
 - Backup dan restore mencakup semuanya. Backup dari Tahap 1 dan 2 tetap bisa dipulihkan.
+
+### Tahap 4: Olahraga (2 Januari 2027)
+Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, termasuk tanpa internet dan pembaruan dari versi Tahap 3. Menunggu pemilik menggabungkan perubahan dan mencoba di HP Android.
+
+Perbaikan Tahap 3:
+- Kebiasaan bisa dicentang susulan atau dibatalkan dengan mengetuk hari di ringkasan 7 hari. Hitungan beruntun ikut berubah.
+- Tulisan jurnal yang belum disimpan tersimpan sebagai draf, tetap ada setelah aplikasi ditutup, dan diingatkan di Beranda dan halaman Jurnal.
+
+Olahraga:
+- Latihan: daftar Push, Pull, Leg yang bisa diatur, jadwal mingguan, ganti jenis untuk satu hari, pencatatan saat latihan dengan angka sesi terakhir, dan riwayat sesi.
+- Makan: catatan per waktu makan, daftar makanan pribadi dengan 21 contoh bertanda perkiraan, total protein vs target, dan salin dari kemarin.
+- Kemajuan: grafik beban per latihan, sesi per minggu, dan rata-rata protein 7 hari terakhir.
+- Beranda: jenis latihan dan protein hari ini.
+- Backup dan restore mencakup semuanya, termasuk draf jurnal. Backup dari Tahap 1, 2, dan 3 tetap bisa dipulihkan dan mendapat contoh program dan makanan.
 
 ## Keputusan
 - Restore mengganti semua data, tidak menggabungkan.
@@ -44,14 +58,21 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, t
 - Kata kunci bawaan ada di `src/data/kategori.ts` dan sengaja umum. Koreksi pemilik hanya tersimpan di perangkat.
 - Keputusan pemilik: isi saldo dompet digital tetap Pindah dana.
 - Keputusan pemilik: Tabungan dan investasi tetap dihitung dalam total pengeluaran.
-- Centang kebiasaan hanya untuk hari ini. Hari ini yang belum dicentang belum memutus hitungan beruntun.
+- Centang kebiasaan bisa disusulkan untuk 7 hari terakhir termasuk hari ini, juga untuk hari sebelum kebiasaan dibuat. Hari ini yang belum dicentang belum memutus hitungan beruntun.
 - Hari berlaku yang diubah mulai dihitung hari itu; hari-hari sebelumnya tetap memakai hari berlaku yang lama.
 - Mengganti jenis kemajuan target tidak menghapus isi jenis sebelumnya. Menghapus target tidak menghapus kebiasaan yang terkait.
 - Jurnal tidak bisa diisi untuk tanggal yang belum tiba. Catatan yang dikosongkan seluruhnya dihapus dari tanggal itu.
-- Tulisan jurnal yang belum disimpan tetap ada saat pindah halaman, tetapi hilang kalau aplikasi ditutup total.
+- Tulisan jurnal yang belum disimpan menjadi draf sampai disimpan atau dibuang. Draf belum muncul di kalender dan pencarian.
+- Satu sesi per jenis latihan per hari. Sesi hari ini bisa dibuka lagi; sesi lama hanya bisa dilihat dan dihapus.
+- Hanya latihan yang dicentang yang masuk sesi. Centang yang lupa disimpan ditawarkan di halaman Olahraga pada hari berikutnya.
+- Beban dan repetisi saat latihan dicatat satu angka per latihan, bukan per set. Isian awalnya dari sesi terakhir; beban di daftar latihan hanya dipakai kalau belum ada sesi.
+- Riwayat mengikuti latihannya, bukan namanya: ganti nama tetap menyambung, dan latihan yang dihapus lalu ditambah lagi dengan nama sama juga menyambung.
+- Mengubah protein makanan hanya berlaku untuk catatan berikutnya. Tanda "perkiraan" hilang setelah angka atau satuannya diubah.
+- Salin dari kemarin hanya mengisi waktu makan yang masih kosong. Makan hari-hari sebelumnya bisa dicatat susulan.
+- Rata-rata protein hanya menghitung hari yang ada catatannya, termasuk hari ini.
 
 ## Masalah terbuka
-- Kebiasaan yang lupa dicentang kemarin tidak bisa disusulkan. Menunggu keputusan pemilik.
+- Angka protein bawaan adalah perkiraan umum, belum dicocokkan dengan tabel gizi resmi.
 - Belanja memakai saldo dompet digital atau bank lain tidak terlihat di laporan Jago, kecuali dicatat manual.
 - Pembaca mutasi dibuat dari satu contoh laporan. Kantong bersama dan mata uang asing belum pernah diuji.
 - Laporan berkata sandi baru diuji dengan file tiruan.
@@ -59,4 +80,4 @@ Kode selesai dan diuji di peramban komputer dengan ukuran layar HP dan laptop, t
 - `npm audit` mencatat 4 peringatan sedang pada alat perakit (`workbox-build`). Tidak ikut ke aplikasi; perbarui saat versi baru tersedia.
 
 ## Berikutnya
-Tahap 4: Olahraga. Perlu dari pemilik: jadwal mingguan latihan, target protein harian, dan keputusan daftar latihan awal (diisi sendiri atau memakai contoh program).
+Tahap 5: Perpustakaan riset. Perlu dari pemilik: format sitasi yang dipakai (misalnya APA) dan perkiraan jumlah serta ukuran PDF yang akan disimpan, karena memengaruhi cara backup.

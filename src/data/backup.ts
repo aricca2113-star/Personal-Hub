@@ -1,4 +1,4 @@
-import { bukaDb, isiAwalKeuangan, kabariPerubahan, VERSI_DATA } from './db'
+import { bukaDb, isiAwalKeuangan, isiAwalOlahraga, kabariPerubahan, VERSI_DATA } from './db'
 
 const APLIKASI = 'personal-hub'
 const FORMAT = 1
@@ -71,6 +71,7 @@ export async function pulihkanBackup(b: FileBackup) {
       for (const baris of b.data[n] ?? []) await tempat.put(baris as never)
     }
     if (b.versiData < 2) await isiAwalKeuangan((n) => tx.objectStore(n))
+    if (b.versiData < 4) await isiAwalOlahraga((n) => tx.objectStore(n))
     await tx.done
   } catch {
     tx.done.catch(() => {})

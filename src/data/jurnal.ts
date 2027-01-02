@@ -1,11 +1,28 @@
 import { bukaDb, kabariPerubahan, type Jurnal } from './db'
 
-/** Catatan yang dikosongkan seluruhnya dihapus dari hari itu. */
+/** Catatan yang dikosongkan seluruhnya dihapus dari hari itu. Drafnya ikut dihapus. */
 export async function simpanJurnal(j: Jurnal) {
-  const db = await bukaDb()
+  const tx = (await bukaDb()).transaction(['jurnal', 'drafJurnal'], 'readwrite')
   const teks = j.teks.trim()
-  if (teks || j.suasana) await db.put('jurnal', { ...j, teks })
-  else await db.delete('jurnal', j.tanggal)
+  if (teks || j.suasana) tx.objectStore('jurnal').put({ ...j, teks })
+  else tx.objectStore('jurnal').delete(j.tanggal)
+  tx.objectStore('drafJurnal').delete(j.tanggal)
+  await tx.done
+  kabariPerubahan()
+}
+
+/** Dipanggil setiap ketikan. Isi yang sama dengan catatan tersimpan bukan draf lagi. */
+export async function simpanDraf(j: Jurnal) {
+  const tx = (await bukaDb()).transaction(['jurnal', 'drafJurnal'], 'readwrite')
+  const asli = await tx.objectStore('jurnal').get(j.tanggal)
+  if (j.teks === (asli?.teks ?? '') && j.suasana === (asli?.suasana ?? null)) {
+    tx.objectStore('drafJurnal').delete(j.tanggal)
+  } else tx.objectStore('drafJurnal').put(j)
+  await tx.done
+}
+
+export async function buangDraf(tanggal: string) {
+  await (await bukaDb()).delete('drafJurnal', tanggal)
   kabariPerubahan()
 }
 

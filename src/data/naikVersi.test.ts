@@ -3,6 +3,7 @@ import { openDB } from 'idb'
 import { expect, test } from 'vitest'
 import { bacaFileBackup, buatBackup, pulihkanBackup } from './backup'
 import { bukaDb, NAMA_DB } from './db'
+import { JADWAL_AWAL, MAKANAN_AWAL, PROGRAM_AWAL } from './olahragaAwal'
 
 // Bentuk data persis seperti di Tahap 2. Isinya karangan.
 const TAHAP_2 = {
@@ -13,7 +14,24 @@ const TAHAP_2 = {
   kategori: [{ id: 'uji', nama: 'Uji', urutan: 1, budget: 500_000 }],
   aturan: [{ id: 'keluar|nama|warung', arah: 'keluar', jenis: 'nama', kata: 'warung', kategori: 'uji' }],
 }
+const TAHAP_3 = {
+  ...TAHAP_2,
+  target: [],
+  kebiasaan: [{ id: 'k', nama: 'Jalan', jadwal: [{ sejak: '2027-01-01', hari: [1] }], centang: [] }],
+  jurnal: [{ tanggal: '2027-01-01', teks: 'Karangan', suasana: 3 }],
+}
 const KOSONG = { target: [], kebiasaan: [], jurnal: [] }
+const urut = (isi: object[], kunci: string) =>
+  [...isi].sort((a, b) => ((a as never)[kunci] < (b as never)[kunci] ? -1 : 1))
+const OLAHRAGA_AWAL = {
+  program: urut(PROGRAM_AWAL, 'jenis'),
+  jadwalLatihan: urut(JADWAL_AWAL, 'hari'),
+  makanan: urut(MAKANAN_AWAL, 'id'),
+  drafJurnal: [],
+  hariLatihan: [],
+  sesi: [],
+  makan: [],
+}
 const berkas = (versiData: number, data: object) =>
   JSON.stringify({ aplikasi: 'personal-hub', format: 1, versiData, dibuat: '2027-01-01T00:00:00.000Z', data })
 
@@ -28,13 +46,19 @@ test('data Tahap 2 di perangkat tetap utuh setelah aplikasi diperbarui', async (
   })
   for (const [n, isi] of Object.entries(TAHAP_2)) for (const baris of isi) await lama.put(n, baris)
   lama.close()
-  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG })
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL })
 })
 
 test('backup Tahap 2 tetap bisa dipulihkan', async () => {
   await (await bukaDb()).clear('transaksi')
   await pulihkanBackup(bacaFileBackup(berkas(2, TAHAP_2)))
-  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG })
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_2, ...KOSONG, ...OLAHRAGA_AWAL })
+})
+
+test('backup Tahap 3 tetap bisa dipulihkan dan mendapat isi awal olahraga', async () => {
+  await (await bukaDb()).clear('program')
+  await pulihkanBackup(bacaFileBackup(berkas(3, TAHAP_3)))
+  expect((await buatBackup()).data).toEqual({ ...TAHAP_3, ...OLAHRAGA_AWAL })
 })
 
 test('backup Tahap 1 tetap bisa dipulihkan', async () => {

@@ -30,6 +30,10 @@
 * {
   box-sizing: border-box;
 }
+html {
+  /* Isian yang sedang dipakai tidak boleh bersembunyi di balik menu bawah. */
+  scroll-padding-bottom: calc(var(--tinggi-menu) + 16px);
+}
 body {
   margin: 0;
   background: var(--latar);
@@ -39,8 +43,10 @@ body {
 }
 h1,
 h2,
+h3,
 p,
 ul,
+ol,
 dl,
 dd {
   margin: 0;
@@ -309,9 +315,6 @@ main {
 }
 .pesan.gagal {
   color: var(--bahaya);
-}
-.versi {
-  font-size: 0.875rem;
 }
 .kabar {
   position: fixed;
@@ -1365,6 +1368,43 @@ summary {
   background: var(--latar);
 }
 
+/* Pengaturan, ekspor, dan panduan */
+.pengingat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.pengingat p {
+  flex: 1 1 10rem;
+}
+.centang-daftar .ket-pilihan {
+  display: block;
+}
+.pertanyaan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 16px;
+}
+.pertanyaan .tombol {
+  justify-self: start;
+}
+.panduan h3 {
+  margin-top: 8px;
+  font-size: 1rem;
+  color: var(--aksen);
+}
+.panduan li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 340px) {
+  .deret-suasana {
+    font-size: 0.625rem;
+  }
+}
+
 /* Laptop */
 @media (min-width: 900px) {
   .kerangka {
@@ -1416,6 +1456,18 @@ summary {
   }
   .isian.lebar {
     max-width: none;
+  }
+  /* Tombol selebar layar laptop sulit dikenali sebagai tombol. */
+  main > .tombol,
+  main form > .tombol,
+  main .kartu > .tombol,
+  main .formulir > .tombol,
+  .akhir-latihan > .tombol {
+    width: 100%;
+    max-width: 440px;
+  }
+  html {
+    scroll-padding-bottom: 16px;
   }
   /* Daftar dan rincian digulir sendiri-sendiri, jadi letak di daftar tidak hilang saat memilih bahan. */
   main:has(.pustaka) {

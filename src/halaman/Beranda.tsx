@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { BookOpen, ChevronRight, Settings, Utensils, Wallet } from 'lucide-react'
+import { BookOpen, ChevronRight, Download, Settings, Utensils, Wallet } from 'lucide-react'
+import { hariTanpaBackup } from '../data/backup'
 import { ringkas } from '../data/keuangan'
 import { totalProtein } from '../data/makan'
 import { awalMinggu, idSesi, jenisPada, NAMA_JENIS } from '../data/olahraga'
 import { ringkasanSebaris, susunReview } from '../data/review'
 import { berlaku } from '../data/target'
-import { dariIso, formatGram, formatTanggal, geserHari, isoBulan, isoTanggal } from '../format'
+import { bacaBackupTerakhir, bacaMulai, simpanFileBackup, teksTerkirim } from '../file'
+import { dariIso, formatAngka, formatGram, formatTanggal, geserHari, isoBulan, isoTanggal } from '../format'
 import {
   useDataReview,
   useDrafJurnal,
@@ -21,7 +23,7 @@ import {
   useSesi,
   useTransaksi,
 } from '../kait'
-import { GagalBaca, Garis, SisaBudget } from '../komponen'
+import { GAGAL_BACKUP, GagalBaca, Garis, Pesan, SisaBudget, type Kabar } from '../komponen'
 import { CentangKebiasaan } from './Target'
 
 export default function Beranda() {
@@ -51,6 +53,7 @@ export default function Beranda() {
       </div>
 
       <DrafJurnal />
+      <PengingatBackup hariIni={hariIni} />
 
       <div className="aksi-cepat">
         <a href="#/catat">
@@ -85,6 +88,39 @@ function DrafJurnal() {
         </span>
         <ChevronRight size={20} aria-hidden className="redup" />
       </a>
+    </section>
+  )
+}
+
+function PengingatBackup({ hariIni }: { hariIni: string }) {
+  const [terakhir, setTerakhir] = useState(bacaBackupTerakhir)
+  const [mulai] = useState(bacaMulai)
+  const [kabar, setKabar] = useState<Kabar>(null)
+  const hari = hariTanpaBackup(terakhir ?? mulai, hariIni)
+  if (hari === null && !kabar) return null
+  return (
+    <section className="kartu">
+      {hari !== null && (
+        <div className="pengingat">
+          <p>{terakhir ? `Backup terakhir ${formatAngka(hari)} hari lalu` : 'Belum pernah backup di perangkat ini'}</p>
+          <button
+            className="tombol kedua"
+            onClick={() =>
+              simpanFileBackup().then(
+                ({ nama, dibuat }) => {
+                  setTerakhir(dibuat)
+                  setKabar({ jenis: 'sukses', teks: teksTerkirim(nama) })
+                },
+                () => setKabar(GAGAL_BACKUP),
+              )
+            }
+          >
+            <Download size={20} aria-hidden />
+            Simpan backup
+          </button>
+        </div>
+      )}
+      <Pesan kabar={kabar} />
     </section>
   )
 }
@@ -128,7 +164,7 @@ function OlahragaHariIni({ hariIni }: { hariIni: string }) {
   const target = usePengaturan('targetProtein')
   const gagal = [program, jadwal, hari, sesi, makan].includes(null)
   const siap = program && jadwal && hari && sesi && makan && target !== undefined
-  if (!siap) return <section className="kartu">{gagal && <GagalBaca />}</section>
+  if (!siap) return <section className="kartu utama">{gagal && <GagalBaca />}</section>
 
   const jenis = jenisPada(hariIni, jadwal, hari.find((h) => h.tanggal === hariIni))
   const selesai = jenis !== 'off' && sesi.some((s) => s.id === idSesi(hariIni, jenis))

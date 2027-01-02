@@ -1,4 +1,4 @@
-import { isoTanggal } from '../format'
+import { dariIso, isoTanggal } from '../format'
 import {
   bukaDb,
   isiAwalKeuangan,
@@ -98,6 +98,15 @@ export async function pulihkanBackup(b: FileBackup) {
     throw new BackupTidakValid('Isi file backup ini rusak. Data di perangkat ini tidak diubah.')
   }
   kabariPerubahan()
+}
+
+/** Lebih dari ini, Beranda mengingatkan untuk backup. */
+const BATAS_HARI = 7
+
+/** `null` = belum perlu diingatkan. `sejak` = backup terakhir, atau pertama kali aplikasi dipakai. */
+export function hariTanpaBackup(sejak: string, hariIni: string) {
+  const hari = Math.round((dariIso(hariIni).getTime() - dariIso(isoTanggal(new Date(sejak))).getTime()) / 86_400_000)
+  return hari > BATAS_HARI ? hari : null
 }
 
 export function namaFileBackup(waktu: Date) {

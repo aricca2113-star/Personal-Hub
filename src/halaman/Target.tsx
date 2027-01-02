@@ -14,7 +14,7 @@ import {
 } from '../data/target'
 import { dariIso, formatAngka, formatHariMinggu, formatTanggal, formatTanggalPendek, isoTanggal } from '../format'
 import { useAlamat, useHariIni, useKebiasaan, useTarget } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, Garis, Pesan, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, GagalBaca, Garis, Kosong, Pesan, type Kabar } from '../komponen'
 
 export const URUTAN_HARI = [1, 2, 3, 4, 5, 6, 0]
 // 3 Januari 2027 jatuh pada hari Minggu.
@@ -55,10 +55,10 @@ export default function Target() {
                 ))}
           </div>
           {bagian === 'target' && !target.length && (
-            <p className="redup">Belum ada target. Mulai dari satu yang paling penting tahun ini.</p>
+            <Kosong>Belum ada target. Mulai dari satu yang paling penting tahun ini.</Kosong>
           )}
           {bagian === 'kebiasaan' && !kebiasaan.length && (
-            <p className="redup">Belum ada kebiasaan. Mulai dari satu yang mudah dilakukan setiap hari.</p>
+            <Kosong>Belum ada kebiasaan. Mulai dari satu yang mudah dilakukan setiap hari.</Kosong>
           )}
           <a className="tombol" href={bagian === 'target' ? '#/target-baru' : '#/kebiasaan-baru'}>
             <Plus size={20} aria-hidden />

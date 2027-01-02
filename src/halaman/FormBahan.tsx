@@ -17,7 +17,7 @@ import {
 import { namaPustaka } from '../data/sitasi'
 import { isoTanggal } from '../format'
 import { useAlamat, useBahan, useDrafBahan } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, Pesan, TombolHapus, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, GagalBaca, Pesan, TidakAda, TombolHapus, type Kabar } from '../komponen'
 import { STATUS } from './Perpustakaan'
 
 export const BahanBaru = () => <MuatForm id={DRAF_BARU} />
@@ -33,7 +33,7 @@ function MuatForm({ id }: { id: string }) {
   if (semua === null || draf === null) return <GagalBaca />
   if (!semua || !draf) return null
   const asli = id === DRAF_BARU ? bahanKosong() : semua.find((b) => b.id === id)
-  if (!asli) return <p>Bahan ini sudah tidak ada. Mungkin sudah dihapus.</p>
+  if (!asli) return <TidakAda induk="perpustakaan" nama="Perpustakaan" />
   return <FormBahan asli={asli} drafAwal={draf.find((d) => d.id === id)} label={semuaLabel(semua)} />
 }
 

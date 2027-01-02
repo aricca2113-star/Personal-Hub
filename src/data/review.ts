@@ -29,7 +29,7 @@ import {
   type Transaksi,
 } from './db'
 import { NAMA_SUASANA } from './jurnal'
-import { LAINNYA } from './kategori'
+import { namaKategori } from './kategori'
 import { persen, perubahanTarget } from './kemajuan'
 import { ringkas } from './keuangan'
 import { rataProtein, totalProtein } from './makan'
@@ -207,10 +207,7 @@ function keuangan(d: DataReview, m: Minggu): Bagian {
   const terbesar = [...perKategori]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([id, n]): Baris => {
-      const nama = (d.kategori.find((k) => k.id === id) ?? d.kategori.find((k) => k.id === LAINNYA))?.nama ?? 'Lainnya'
-      return { nama, nilai: formatRupiah(n), garis: n / keluar }
-    })
+    .map(([id, n]): Baris => ({ nama: namaKategori(id, d.kategori), nilai: formatRupiah(n), garis: n / keluar }))
   return {
     judul: 'Keuangan',
     utama: { nama: 'Total pengeluaran', nilai: formatRupiah(keluar), ket },

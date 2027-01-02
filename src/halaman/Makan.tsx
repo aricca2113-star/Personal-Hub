@@ -15,7 +15,7 @@ import {
 } from '../data/makan'
 import { dariIso, formatGram, formatHari, geserHari, isoTanggal } from '../format'
 import { useAlamat, useHariIni, useMakan, useMakanan, usePengaturan } from '../kait'
-import { Dialog, GAGAL_SIMPAN, GagalBaca, Garis, IsianTakar, Pesan, TombolHapus, type Kabar } from '../komponen'
+import { Dialog, GAGAL_SIMPAN, GagalBaca, Garis, IsianTakar, Kosong, Pesan, TombolHapus, type Kabar } from '../komponen'
 
 const tanggalSah = (t: string, hariIni: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(dariIso(t).getTime()) && t < hariIni ? t : hariIni
@@ -172,9 +172,11 @@ function UbahMakan({ m, selesai }: { m: JenisMakan; selesai: () => void }) {
       <button className="tombol" disabled={!porsi} onClick={() => ubahPorsi(m, porsi!).then(selesai, gagal)}>
         Simpan
       </button>
-      <button className="tombol kedua" onClick={() => hapusMakan(m.id).then(selesai, gagal)}>
-        Hapus dari catatan
-      </button>
+      <TombolHapus
+        teks="Hapus"
+        akibat="Makanannya tetap ada di daftar makanan."
+        hapus={() => hapusMakan(m.id).then(selesai, gagal)}
+      />
     </>
   )
 }
@@ -252,13 +254,13 @@ export function TambahMakan() {
         ))}
         <li>
           <button className="baris-kategori" onClick={() => setBaru(true)}>
-            <span>{kata && !tampil.length ? `Tambah “${cari.trim()}” ke daftar` : 'Tambah makanan baru'}</span>
+            <span>{kata && !tampil.length ? `Tambah “${cari.trim()}” ke daftar` : 'Tambah makanan'}</span>
             <Plus size={20} aria-hidden className="aksen" />
           </button>
         </li>
       </ul>
       {baru && (
-        <Dialog judul="Makanan baru" tutup={() => setBaru(false)}>
+        <Dialog judul="Tambah makanan" tutup={() => setBaru(false)}>
           <FormMakanan
             nama={cari.trim()}
             selesai={(m) => {
@@ -396,6 +398,7 @@ export function DaftarMakanan() {
       <p className="redup">
         Angka bertanda perkiraan adalah nilai umum. Ubah kalau kamu tahu angka yang lebih tepat, misalnya dari kemasan.
       </p>
+      {!makanan.length && <Kosong>Belum ada makanan di daftar.</Kosong>}
       {makanan.length > 0 && (
         <ul className="kartu daftar">
           {urutMakanan(makanan, []).map((m) => (
@@ -411,7 +414,7 @@ export function DaftarMakanan() {
         </ul>
       )}
       {baru && (
-        <Dialog judul="Makanan baru" tutup={() => setBaru(false)}>
+        <Dialog judul="Tambah makanan" tutup={() => setBaru(false)}>
           <FormMakanan selesai={() => setBaru(false)} />
         </Dialog>
       )}

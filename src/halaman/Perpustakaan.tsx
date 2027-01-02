@@ -16,7 +16,7 @@ import {
 import { daftarPustaka, dataKurang, sitasiTeks, teksHtml, teksPolos, type Potongan } from '../data/sitasi'
 import { formatAngka, formatTanggalPendek, isoTanggal } from '../format'
 import { useAlamat, useBahan, useDrafBahan, usePengaturan } from '../kait'
-import { Dialog, GAGAL_SIMPAN, GagalBaca, Pesan, type Kabar } from '../komponen'
+import { Dialog, GAGAL_SIMPAN, GagalBaca, Kosong, Pesan, TidakAda, type Kabar } from '../komponen'
 
 export const STATUS: { id: StatusBaca; nama: string; Ikon: LucideIcon }[] = [
   { id: 'belum', nama: 'Belum', Ikon: Circle },
@@ -141,16 +141,16 @@ export default function Perpustakaan() {
           </>
         )}
         {!semua.length && (
-          <p className="redup">Belum ada bahan. Mulai dari Tambah cepat: cukup judul dan link, sisanya bisa menyusul.</p>
+          <Kosong>Belum ada bahan. Mulai dari Tambah cepat: cukup judul dan link, sisanya bisa menyusul.</Kosong>
         )}
       </div>
       <div className="kolom-rinci">
         {bahan ? (
           <Rincian key={bahan.id} b={bahan} adaDraf={draf.some((d) => d.id === bahan.id)} />
         ) : dipilih ? (
-          <p>Bahan ini sudah tidak ada. Mungkin sudah dihapus.</p>
+          <TidakAda induk="perpustakaan" nama="Perpustakaan" />
         ) : (
-          semua.length > 0 && <p className="redup">Pilih satu bahan di daftar untuk melihat rinciannya.</p>
+          semua.length > 0 && <Kosong>Pilih satu bahan di daftar untuk melihat rinciannya.</Kosong>
         )}
       </div>
       {cepat && (

@@ -4,14 +4,12 @@ import type { Kebiasaan, Tahap, Target } from '../data/db'
 import { hapusKebiasaan, hapusTarget, hariTerakhir, idBaru, simpanKebiasaan, simpanTarget } from '../data/target'
 import { isoTanggal } from '../format'
 import { useAlamat, useKebiasaan, useTarget } from '../kait'
-import { GAGAL_SIMPAN, GagalBaca, IsianBilangan, Pesan, TombolHapus, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, GagalBaca, IsianBilangan, Pesan, TidakAda, TombolHapus, type Kabar } from '../komponen'
 import { namaHari, URUTAN_HARI } from './Target'
 
 // `replace`, supaya tombol Kembali tidak membuka formulir yang sudah disimpan.
 const keTarget = () => window.location.replace('#/target')
 const keKebiasaan = () => window.location.replace('#/target/kebiasaan')
-
-const TidakAda = () => <p>Isi ini sudah tidak ada. Mungkin sudah dihapus.</p>
 
 export function TargetBaru() {
   return <FormTarget />
@@ -23,7 +21,7 @@ export function UbahTarget() {
   if (semua === null) return <GagalBaca />
   if (!semua) return null
   const awal = semua.find((t) => t.id === id)
-  return awal ? <FormTarget key={id} awal={awal} /> : <TidakAda />
+  return awal ? <FormTarget key={id} awal={awal} /> : <TidakAda induk="target" nama="Target" />
 }
 
 export function KebiasaanBaru() {
@@ -39,7 +37,7 @@ export function UbahKebiasaan() {
   if (semua === null || target === null) return <GagalBaca />
   if (!semua || !target) return null
   const awal = semua.find((k) => k.id === id)
-  return awal ? <FormKebiasaan key={id} awal={awal} target={target} /> : <TidakAda />
+  return awal ? <FormKebiasaan key={id} awal={awal} target={target} /> : <TidakAda induk="target/kebiasaan" nama="Kebiasaan" />
 }
 
 const tahapKosong = (): Tahap => ({ id: idBaru(), nama: '', selesai: false })

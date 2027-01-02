@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import type { Transaksi } from '../data/db'
-import { PINDAH } from '../data/kategori'
+import { namaKategori, PINDAH } from '../data/kategori'
 import { simpanCatatan } from '../data/keuangan'
 import { formatRupiah, isoTanggal } from '../format'
 import { useKategori } from '../kait'
-import { IsianRupiah, namaKategori, Pesan, type Kabar } from '../komponen'
+import { GAGAL_SIMPAN, IsianRupiah, Pesan, type Kabar } from '../komponen'
 
 export default function Catat() {
   return (
@@ -37,7 +37,7 @@ export function FormCatat({ awal, selesai }: { awal?: Transaksi; selesai?: () =>
       setPilihan('')
       setCatatan('')
     } catch {
-      setKabar({ jenis: 'gagal', teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.' })
+      setKabar(GAGAL_SIMPAN)
     }
   }
 

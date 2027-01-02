@@ -17,6 +17,11 @@ export const KATEGORI_BAWAAN: Kategori[] = [
   { id: LAINNYA, nama: 'Lainnya', urutan: 10 },
 ]
 
+export const namaKategori = (id: string | null, kategori: Kategori[]) =>
+  id === null
+    ? 'Uang masuk'
+    : ((kategori.find((k) => k.id === id) ?? kategori.find((k) => k.id === LAINNYA))?.nama ?? 'Lainnya')
+
 /** Pindah dana tidak bisa dihapus karena dikecualikan dari total; Lainnya jadi tempat cadangan. */
 export const kategoriTetap = (id: string) => id === PINDAH || id === LAINNYA
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
 import type { Kategori, Transaksi } from './data/db'
-import { LAINNYA } from './data/kategori'
+import { namaKategori } from './data/kategori'
 import { formatAngka, formatRupiah, formatRupiahRinci } from './format'
 
 export type Kabar = { jenis: 'sukses' | 'gagal'; teks: string } | null
@@ -47,11 +47,6 @@ export function SisaBudget({ keluar, budget }: { keluar: number; budget: number 
     </>
   )
 }
-
-export const namaKategori = (id: string | null, kategori: Kategori[]) =>
-  id === null
-    ? 'Uang masuk'
-    : (kategori.find((k) => k.id === id) ?? kategori.find((k) => k.id === LAINNYA))?.nama ?? 'Lainnya'
 
 export function IsiTransaksi({ t, kategori }: { t: Transaksi; kategori: Kategori[] }) {
   const ket = [
@@ -196,7 +191,29 @@ export const GAGAL_SIMPAN: Kabar = {
   teks: 'Gagal menyimpan. Tutup aplikasi, buka lagi, lalu coba ulang.',
 }
 
+export const GAGAL_BACKUP: Kabar = {
+  jenis: 'gagal',
+  teks: 'Backup gagal dibuat. Tutup aplikasi, buka lagi, lalu coba ulang.',
+}
+
 export const GagalBaca = () => <p role="alert">Data tidak bisa dibaca. Tutup aplikasi, lalu buka lagi.</p>
+
+/** Isi halaman yang belum ada datanya, bentuknya sama di semua halaman. */
+export const Kosong = ({ children }: { children: ReactNode }) => (
+  <section className="kartu">
+    <p className="redup">{children}</p>
+  </section>
+)
+
+/** Alamatnya menunjuk ke isi yang sudah dihapus, misalnya dari tombol Kembali. */
+export const TidakAda = ({ induk, nama }: { induk: string; nama: string }) => (
+  <section className="kartu">
+    <p>Isi ini sudah tidak ada. Mungkin sudah dihapus.</p>
+    <p>
+      <a href={`#/${induk}`}>Kembali ke {nama}</a>
+    </p>
+  </section>
+)
 
 /** Perlu dua kali ketuk supaya tidak terhapus tanpa sengaja. */
 export function TombolHapus({ teks, akibat, hapus }: { teks: string; akibat: string; hapus: () => void }) {
@@ -204,7 +221,7 @@ export function TombolHapus({ teks, akibat, hapus }: { teks: string; akibat: str
   return (
     <>
       <button type="button" className={`tombol ${yakin ? 'bahaya' : 'kedua'}`} onClick={() => (yakin ? hapus() : setYakin(true))}>
-        {yakin ? 'Ketuk lagi untuk menghapus' : teks}
+        {yakin ? `Ketuk lagi untuk ${/^buang/i.test(teks) ? 'membuang' : 'menghapus'}` : teks}
       </button>
       {yakin && <p className="redup">{akibat}</p>}
     </>
